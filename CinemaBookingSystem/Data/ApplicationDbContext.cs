@@ -1,4 +1,5 @@
-﻿using CinemaBookingSystem.Models.Entities;
+﻿
+using CinemaBookingSystem.Models.Entities;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,6 +12,8 @@ namespace CinemaBookingSystem.Data
             : base(options)
         {
         }
+
+        // Database tables
         public DbSet<Movie> Movies { get; set; }
         public DbSet<Genre> Genres { get; set; }
         public DbSet<CinemaHall> CinemaHalls { get; set; }
@@ -25,6 +28,17 @@ namespace CinemaBookingSystem.Data
         {
             base.OnModelCreating(builder);
 
+            ConfigureSeat(builder);
+            ConfigureScreening(builder);
+            ConfigureOrder(builder);
+            ConfigureOrderItem(builder);
+            ConfigureSeatHold(builder);
+            ConfigurePayment(builder);
+        }
+
+        // Seat configuration
+        private static void ConfigureSeat(ModelBuilder builder)
+        {
             builder.Entity<Seat>()
                 .HasIndex(s => new
                 {
@@ -33,11 +47,17 @@ namespace CinemaBookingSystem.Data
                     s.SeatNumber
                 })
                 .IsUnique();
+
             builder.Entity<Seat>()
                 .ToTable(table => table.HasCheckConstraint(
                     "CK_Seats_SeatType",
                     "\"SeatType\" IN (0, 1)"
-            ));
+                ));
+        }
+
+        // Screening configuration
+        private static void ConfigureScreening(ModelBuilder builder)
+        {
             builder.Entity<Screening>()
                 .Property(s => s.StandardPrice)
                 .HasPrecision(10, 2);
@@ -45,26 +65,6 @@ namespace CinemaBookingSystem.Data
             builder.Entity<Screening>()
                 .Property(s => s.VipPrice)
                 .HasPrecision(10, 2);
-
-            builder.Entity<Order>()
-                .ToTable(table => table.HasCheckConstraint(
-                    "CK_Orders_Status",
-                    "\"Status\" IN (0, 1, 2, 3)"
-                ));
-
-            builder.Entity<SeatHold>()
-                .ToTable(table => table.HasCheckConstraint(
-                    "CK_SeatHolds_Expiration",
-                    "\"ExpiresAt\" > \"CreatedAt\""
-                ));
-
-            builder.Entity<SeatHold>()
-                .HasIndex(sh => new
-                {
-                    sh.ScreeningId,
-                    sh.SeatId
-                })
-                .IsUnique();
 
             builder.Entity<Screening>()
                 .HasOne(s => s.Movie)
@@ -77,17 +77,33 @@ namespace CinemaBookingSystem.Data
                 .WithMany(h => h.Screenings)
                 .HasForeignKey(s => s.CinemaHallId)
                 .OnDelete(DeleteBehavior.Restrict);
+        }
 
+        // Order configuration
+        private static void ConfigureOrder(ModelBuilder builder)
+        {
             builder.Entity<Order>()
                 .Property(o => o.TotalAmount)
                 .HasPrecision(10, 2);
 
+            builder.Entity<Order>()
+                .ToTable(table => table.HasCheckConstraint(
+                    "CK_Orders_Status",
+                    "\"Status\" IN (0, 1, 2, 3)"
+                ));
+
+            builder.Entity<Order>()
+                .HasOne(o => o.User)
+                .WithMany(u => u.Orders)
+                .HasForeignKey(o => o.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        }
+
+        // OrderItem configuration
+        private static void ConfigureOrderItem(ModelBuilder builder)
+        {
             builder.Entity<OrderItem>()
                 .Property(oi => oi.Price)
-                .HasPrecision(10, 2);
-
-            builder.Entity<Payment>()
-                .Property(p => p.Amount)
                 .HasPrecision(10, 2);
 
             builder.Entity<OrderItem>()
@@ -107,12 +123,24 @@ namespace CinemaBookingSystem.Data
                 .WithMany(s => s.OrderItems)
                 .HasForeignKey(oi => oi.SeatId)
                 .OnDelete(DeleteBehavior.Restrict);
+        }
 
-            builder.Entity<Order>()
-                .HasOne(o => o.User)
-                .WithMany(u => u.Orders)
-                .HasForeignKey(o => o.UserId)
-                .OnDelete(DeleteBehavior.Cascade);
+        // SeatHold configuration
+        private static void ConfigureSeatHold(ModelBuilder builder)
+        {
+            builder.Entity<SeatHold>()
+                .HasIndex(sh => new
+                {
+                    sh.ScreeningId,
+                    sh.SeatId
+                })
+                .IsUnique();
+
+            builder.Entity<SeatHold>()
+                .ToTable(table => table.HasCheckConstraint(
+                    "CK_SeatHolds_Expiration",
+                    "\"ExpiresAt\" > \"CreatedAt\""
+                ));
 
             builder.Entity<SeatHold>()
                 .HasOne(sh => sh.User)
@@ -131,12 +159,14 @@ namespace CinemaBookingSystem.Data
                 .WithMany(s => s.SeatHolds)
                 .HasForeignKey(sh => sh.SeatId)
                 .OnDelete(DeleteBehavior.Cascade);
+        }
 
+        // Payment configuration
+        private static void ConfigurePayment(ModelBuilder builder)
+        {
             builder.Entity<Payment>()
-                .HasOne(p => p.Order)
-                .WithMany(o => o.Payments)
-                .HasForeignKey(p => p.OrderId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .Property(p => p.Amount)
+                .HasPrecision(10, 2);
 
             builder.Entity<Payment>()
                 .ToTable(table =>
@@ -151,6 +181,12 @@ namespace CinemaBookingSystem.Data
                         "\"PaymentMethod\" IN (0, 1)"
                     );
                 });
+
+            builder.Entity<Payment>()
+                .HasOne(p => p.Order)
+                .WithMany(o => o.Payments)
+                .HasForeignKey(p => p.OrderId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }
