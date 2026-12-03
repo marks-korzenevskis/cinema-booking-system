@@ -1,8 +1,248 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿
+@{
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="py-5 my-lg-5">
+    <div class="row">
+        <div class="col-lg-8 col-xl-7">
+
+            <span class="hero-label mb-3 d-inline-block">
+                WELCOME TO CINEMA EXPERIENCE
+            </span>
+
+            <h1 class="display-2 fw-bold mb-4">
+                Movies worth <span class="text-primary-custom">experiencing.</span>
+            </h1>
+
+            <p class="lead text-secondary mb-4">
+                Discover the latest movies, explore upcoming releases
+                and find your next cinema experience.
+            </p>
+
+            <div class="d-flex flex-wrap gap-3">
+                <a href="#" class="btn btn-primary btn-lg">
+                    Explore Movies
+                </a>
+
+                <a href="#" class="btn btn-outline-light btn-lg">
+                    View Screenings
+                </a>
+            </div>
+
+        </div>
+        
+        <section class="py-5">
+
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center mb-4 gap-3">
+
+                <div>
+                    <h2 class="h2 fw-bold mb-1">Now Showing</h2>
+                    <p class="text-secondary mb-0">
+                        Explore movies currently in cinemas
+                    </p>
+                </div>
+
+                <a href="#" class="text-primary-custom fw-semibold">
+                    View all movies &rarr;
+                </a>
+
+            </div>
+
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+
+                <div class="col">
+                    <div class="card cinema-card h-100 overflow-hidden">
+
+                        <div class="movie-poster d-flex align-items-center justify-content-center">
+                            <span>POSTER</span>
+                        </div>
+
+                        <div class="card-body d-flex flex-column">
+
+                            <h5 class="card-title fw-semibold">
+                                Dune: Part Two
+                            </h5>
+
+                            <p class="card-text text-secondary mb-3">
+                                Sci-Fi · Adventure
+                            </p>
+
+                            <div class="mt-auto">
+                                <span class="badge text-bg-success">
+                                    Now Showing
+                                </span>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="card cinema-card h-100 overflow-hidden">
+
+                        <div class="movie-poster d-flex align-items-center justify-content-center">
+                            <span>POSTER</span>
+                        </div>
+
+                        <div class="card-body d-flex flex-column">
+
+                            <h5 class="card-title fw-semibold">
+                                The Batman
+                            </h5>
+
+                            <p class="card-text text-secondary mb-3">
+                                Action · Crime
+                            </p>
+
+                            <div class="mt-auto">
+                                <span class="badge text-bg-success">
+                                    Now Showing
+                                </span>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="card cinema-card h-100 overflow-hidden">
+
+                        <div class="movie-poster d-flex align-items-center justify-content-center">
+                            <span>POSTER</span>
+                        </div>
+
+                        <div class="card-body d-flex flex-column">
+
+                            <h5 class="card-title fw-semibold">
+                                Interstellar
+                            </h5>
+
+                            <p class="card-text text-secondary mb-3">
+                                Sci-Fi · Drama
+                            </p>
+
+                            <div class="mt-auto">
+                                <span class="badge text-bg-success">
+                                    Now Showing
+                                </span>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+<!-- Coming Soon Section -->
+        <section class="py-5">
+
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center mb-4 gap-3">
+
+                <div>
+                    <h2 class="h2 fw-bold mb-1">Coming Soon</h2>
+                    <p class="text-secondary mb-0">
+                        Upcoming movies you won't want to miss
+                    </p>
+                </div>
+
+                <a href="#" class="text-primary-custom fw-semibold">
+                    View upcoming movies &rarr;
+                </a>
+
+            </div>
+
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+
+                <!-- Movie 1 -->
+                <div class="col">
+                    <div class="card cinema-card h-100 overflow-hidden">
+
+                        <div class="movie-poster d-flex align-items-center justify-content-center">
+                            <span>POSTER</span>
+                        </div>
+
+                        <div class="card-body d-flex flex-column">
+
+                            <h5 class="card-title fw-semibold">
+                                Avatar: Fire and Ash
+                            </h5>
+
+                            <p class="card-text text-secondary mb-3">
+                                Sci-Fi · Adventure
+                            </p>
+
+                            <div class="mt-auto">
+                                <span class="badge text-bg-secondary">
+                                    Coming Soon
+                                </span>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Movie 2 -->
+                <div class="col">
+                    <div class="card cinema-card h-100 overflow-hidden">
+
+                        <div class="movie-poster d-flex align-items-center justify-content-center">
+                            <span>POSTER</span>
+                        </div>
+
+                        <div class="card-body d-flex flex-column">
+
+                            <h5 class="card-title fw-semibold">
+                                The Fantastic Four
+                            </h5>
+
+                            <p class="card-text text-secondary mb-3">
+                                Action · Adventure
+                            </p>
+
+                            <div class="mt-auto">
+                                <span class="badge text-bg-secondary">
+                                    Coming Soon
+                                </span>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Movie 3 -->
+                <div class="col">
+                    <div class="card cinema-card h-100 overflow-hidden">
+
+                        <div class="movie-poster d-flex align-items-center justify-content-center">
+                            <span>POSTER</span>
+                        </div>
+
+                        <div class="card-body d-flex flex-column">
+
+                            <h5 class="card-title fw-semibold">
+                                Joker: Folie à Deux
+                            </h5>
+
+                            <p class="card-text text-secondary mb-3">
+                                Drama · Thriller
+                            </p>
+
+                            <div class="mt-auto">
+                                <span class="badge text-bg-secondary">
+                                    Coming Soon
+                                </span>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+</section>
