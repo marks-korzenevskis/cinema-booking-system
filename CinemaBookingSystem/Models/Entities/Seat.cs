@@ -22,5 +22,7 @@ namespace CinemaBookingSystem.Models.Entities
         public CinemaHall CinemaHall { get; set; } = null!;
         public ICollection<OrderItem> OrderItems { get; set; }
             = new List<OrderItem>();
+        public ICollection<SeatHold> SeatHolds { get; set; }
+            = new List<SeatHold>();
     }
 }

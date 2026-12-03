@@ -18,6 +18,7 @@ namespace CinemaBookingSystem.Data
         public DbSet<Screening> Screenings { get; set; }
         public DbSet<Order> Orders { get; set; }
         public DbSet<OrderItem> OrderItems { get; set; }
+        public DbSet<SeatHold> SeatHolds { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -49,6 +50,20 @@ namespace CinemaBookingSystem.Data
                     "CK_Orders_Status",
                     "\"Status\" IN (0, 1, 2, 3)"
                 ));
+
+            builder.Entity<SeatHold>()
+                .ToTable(table => table.HasCheckConstraint(
+                    "CK_SeatHolds_Expiration",
+                    "\"ExpiresAt\" > \"CreatedAt\""
+                ));
+
+            builder.Entity<SeatHold>()
+                .HasIndex(sh => new
+                {
+                    sh.ScreeningId,
+                    sh.SeatId
+                })
+                .IsUnique();
 
             builder.Entity<Screening>()
                 .HasOne(s => s.Movie)
@@ -92,6 +107,24 @@ namespace CinemaBookingSystem.Data
                 .HasOne(o => o.User)
                 .WithMany(u => u.Orders)
                 .HasForeignKey(o => o.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<SeatHold>()
+                .HasOne(sh => sh.User)
+                .WithMany(u => u.SeatHolds)
+                .HasForeignKey(sh => sh.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<SeatHold>()
+                .HasOne(sh => sh.Screening)
+                .WithMany(s => s.SeatHolds)
+                .HasForeignKey(sh => sh.ScreeningId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<SeatHold>()
+                .HasOne(sh => sh.Seat)
+                .WithMany(s => s.SeatHolds)
+                .HasForeignKey(sh => sh.SeatId)
                 .OnDelete(DeleteBehavior.Cascade);
         }
     }
