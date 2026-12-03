@@ -173,6 +173,70 @@ namespace CinemaBookingSystem.Data.Migrations
                     b.ToTable("Movies");
                 });
 
+            modelBuilder.Entity("CinemaBookingSystem.Models.Entities.Order", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("OrderDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Orders", t =>
+                        {
+                            t.HasCheckConstraint("CK_Orders_Status", "\"Status\" IN (0, 1, 2, 3)");
+                        });
+                });
+
+            modelBuilder.Entity("CinemaBookingSystem.Models.Entities.OrderItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)");
+
+                    b.Property<int>("ScreeningId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SeatId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId");
+
+                    b.HasIndex("ScreeningId");
+
+                    b.HasIndex("SeatId");
+
+                    b.ToTable("OrderItems");
+                });
+
             modelBuilder.Entity("CinemaBookingSystem.Models.Entities.Screening", b =>
                 {
                     b.Property<int>("Id")
@@ -396,6 +460,44 @@ namespace CinemaBookingSystem.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("CinemaBookingSystem.Models.Entities.Order", b =>
+                {
+                    b.HasOne("CinemaBookingSystem.Models.Entities.ApplicationUser", "User")
+                        .WithMany("Orders")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("CinemaBookingSystem.Models.Entities.OrderItem", b =>
+                {
+                    b.HasOne("CinemaBookingSystem.Models.Entities.Order", "Order")
+                        .WithMany("OrderItems")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CinemaBookingSystem.Models.Entities.Screening", "Screening")
+                        .WithMany("OrderItems")
+                        .HasForeignKey("ScreeningId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("CinemaBookingSystem.Models.Entities.Seat", "Seat")
+                        .WithMany("OrderItems")
+                        .HasForeignKey("SeatId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+
+                    b.Navigation("Screening");
+
+                    b.Navigation("Seat");
+                });
+
             modelBuilder.Entity("CinemaBookingSystem.Models.Entities.Screening", b =>
                 {
                     b.HasOne("CinemaBookingSystem.Models.Entities.CinemaHall", "CinemaHall")
@@ -492,6 +594,11 @@ namespace CinemaBookingSystem.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("CinemaBookingSystem.Models.Entities.ApplicationUser", b =>
+                {
+                    b.Navigation("Orders");
+                });
+
             modelBuilder.Entity("CinemaBookingSystem.Models.Entities.CinemaHall", b =>
                 {
                     b.Navigation("Screenings");
@@ -502,6 +609,21 @@ namespace CinemaBookingSystem.Data.Migrations
             modelBuilder.Entity("CinemaBookingSystem.Models.Entities.Movie", b =>
                 {
                     b.Navigation("Screenings");
+                });
+
+            modelBuilder.Entity("CinemaBookingSystem.Models.Entities.Order", b =>
+                {
+                    b.Navigation("OrderItems");
+                });
+
+            modelBuilder.Entity("CinemaBookingSystem.Models.Entities.Screening", b =>
+                {
+                    b.Navigation("OrderItems");
+                });
+
+            modelBuilder.Entity("CinemaBookingSystem.Models.Entities.Seat", b =>
+                {
+                    b.Navigation("OrderItems");
                 });
 #pragma warning restore 612, 618
         }

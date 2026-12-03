@@ -20,5 +20,7 @@ namespace CinemaBookingSystem.Models.Entities
         public bool IsActive { get; set; } = true;
 
         public CinemaHall CinemaHall { get; set; } = null!;
+        public ICollection<OrderItem> OrderItems { get; set; }
+            = new List<OrderItem>();
     }
 }

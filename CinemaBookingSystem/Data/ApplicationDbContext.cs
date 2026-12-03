@@ -16,6 +16,8 @@ namespace CinemaBookingSystem.Data
         public DbSet<CinemaHall> CinemaHalls { get; set; }
         public DbSet<Seat> Seats { get; set; }
         public DbSet<Screening> Screenings { get; set; }
+        public DbSet<Order> Orders { get; set; }
+        public DbSet<OrderItem> OrderItems { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -42,6 +44,12 @@ namespace CinemaBookingSystem.Data
                 .Property(s => s.VipPrice)
                 .HasPrecision(10, 2);
 
+            builder.Entity<Order>()
+                .ToTable(table => table.HasCheckConstraint(
+                    "CK_Orders_Status",
+                    "\"Status\" IN (0, 1, 2, 3)"
+                ));
+
             builder.Entity<Screening>()
                 .HasOne(s => s.Movie)
                 .WithMany(m => m.Screenings)
@@ -53,6 +61,38 @@ namespace CinemaBookingSystem.Data
                 .WithMany(h => h.Screenings)
                 .HasForeignKey(s => s.CinemaHallId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<Order>()
+                .Property(o => o.TotalAmount)
+                .HasPrecision(10, 2);
+
+            builder.Entity<OrderItem>()
+                .Property(oi => oi.Price)
+                .HasPrecision(10, 2);
+
+            builder.Entity<OrderItem>()
+                .HasOne(oi => oi.Order)
+                .WithMany(o => o.OrderItems)
+                .HasForeignKey(oi => oi.OrderId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<OrderItem>()
+                .HasOne(oi => oi.Screening)
+                .WithMany(s => s.OrderItems)
+                .HasForeignKey(oi => oi.ScreeningId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<OrderItem>()
+                .HasOne(oi => oi.Seat)
+                .WithMany(s => s.OrderItems)
+                .HasForeignKey(oi => oi.SeatId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<Order>()
+                .HasOne(o => o.User)
+                .WithMany(u => u.Orders)
+                .HasForeignKey(o => o.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }
