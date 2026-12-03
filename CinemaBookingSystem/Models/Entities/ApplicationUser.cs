@@ -6,5 +6,9 @@ namespace CinemaBookingSystem.Models.Entities
     {
         public string FirstName { get; set; } = string.Empty;
         public string LastName { get; set; } = string.Empty;
+        public ICollection<Order> Orders { get; set; }
+            = new List<Order>();
+        public ICollection<SeatHold> SeatHolds { get; set; }
+            = new List<SeatHold>();
     }
 }
