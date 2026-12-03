@@ -28,5 +28,7 @@ namespace CinemaBookingSystem.Models.Entities
         public bool IsActive { get; set; } = true;
 
         public ICollection<Genre> Genres { get; set; } = new List<Genre>();
+        public ICollection<Screening> Screenings { get; set; }
+            = new List<Screening>();
     }
 }
