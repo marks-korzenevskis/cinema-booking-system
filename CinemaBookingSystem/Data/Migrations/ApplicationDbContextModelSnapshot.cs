@@ -237,6 +237,44 @@ namespace CinemaBookingSystem.Data.Migrations
                     b.ToTable("OrderItems");
                 });
 
+            modelBuilder.Entity("CinemaBookingSystem.Models.Entities.Payment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PaymentMethod")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("ProcessedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("TransactionReference")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId");
+
+                    b.ToTable("Payments");
+                });
+
             modelBuilder.Entity("CinemaBookingSystem.Models.Entities.Screening", b =>
                 {
                     b.Property<int>("Id")
@@ -537,6 +575,17 @@ namespace CinemaBookingSystem.Data.Migrations
                     b.Navigation("Seat");
                 });
 
+            modelBuilder.Entity("CinemaBookingSystem.Models.Entities.Payment", b =>
+                {
+                    b.HasOne("CinemaBookingSystem.Models.Entities.Order", "Order")
+                        .WithMany("Payments")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+                });
+
             modelBuilder.Entity("CinemaBookingSystem.Models.Entities.Screening", b =>
                 {
                     b.HasOne("CinemaBookingSystem.Models.Entities.CinemaHall", "CinemaHall")
@@ -682,6 +731,8 @@ namespace CinemaBookingSystem.Data.Migrations
             modelBuilder.Entity("CinemaBookingSystem.Models.Entities.Order", b =>
                 {
                     b.Navigation("OrderItems");
+
+                    b.Navigation("Payments");
                 });
 
             modelBuilder.Entity("CinemaBookingSystem.Models.Entities.Screening", b =>

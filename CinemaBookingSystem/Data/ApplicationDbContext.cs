@@ -19,6 +19,7 @@ namespace CinemaBookingSystem.Data
         public DbSet<Order> Orders { get; set; }
         public DbSet<OrderItem> OrderItems { get; set; }
         public DbSet<SeatHold> SeatHolds { get; set; }
+        public DbSet<Payment> Payments { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -85,6 +86,10 @@ namespace CinemaBookingSystem.Data
                 .Property(oi => oi.Price)
                 .HasPrecision(10, 2);
 
+            builder.Entity<Payment>()
+                .Property(p => p.Amount)
+                .HasPrecision(10, 2);
+
             builder.Entity<OrderItem>()
                 .HasOne(oi => oi.Order)
                 .WithMany(o => o.OrderItems)
@@ -126,6 +131,26 @@ namespace CinemaBookingSystem.Data
                 .WithMany(s => s.SeatHolds)
                 .HasForeignKey(sh => sh.SeatId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<Payment>()
+                .HasOne(p => p.Order)
+                .WithMany(o => o.Payments)
+                .HasForeignKey(p => p.OrderId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<Payment>()
+                .ToTable(table =>
+                {
+                    table.HasCheckConstraint(
+                        "CK_Payments_Status",
+                        "\"Status\" IN (0, 1, 2)"
+                    );
+
+                    table.HasCheckConstraint(
+                        "CK_Payments_PaymentMethod",
+                        "\"PaymentMethod\" IN (0, 1)"
+                    );
+                });
         }
     }
 }
