@@ -1,5 +1,6 @@
 using CinemaBookingSystem.Data;
 using CinemaBookingSystem.Models.Entities;
+using CinemaBookingSystem.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -19,14 +20,33 @@ builder.Services
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
 
+builder.Services.AddScoped<
+    IUserClaimsPrincipalFactory<ApplicationUser>,
+    ApplicationUserClaimsPrincipalFactory>();
+
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Account/Login";
+    options.AccessDeniedPath = "/Account/AccessDenied";
+});
+
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
-    var roleManager = scope.ServiceProvider
+    var serviceProvider = scope.ServiceProvider;
+
+    var roleManager = serviceProvider
         .GetRequiredService<RoleManager<IdentityRole>>();
 
+    var userManager = serviceProvider
+        .GetRequiredService<UserManager<ApplicationUser>>();
+
     await DbInitializer.SeedRolesAsync(roleManager);
+
+    await DbInitializer.SeedAdminAsync(
+        userManager,
+        builder.Configuration);
 }
 
 // Configure the HTTP request pipeline.
