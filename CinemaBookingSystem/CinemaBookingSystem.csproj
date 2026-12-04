@@ -12,7 +12,6 @@
     <Folder Include="Areas\Admin\Views\" />
     <Folder Include="Data\Configurations\" />
     <Folder Include="Data\Migrations\" />
-    <Folder Include="Services\" />
   </ItemGroup>
 
   <ItemGroup>
