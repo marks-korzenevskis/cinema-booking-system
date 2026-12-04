@@ -34,10 +34,19 @@ var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
-    var roleManager = scope.ServiceProvider
+    var serviceProvider = scope.ServiceProvider;
+
+    var roleManager = serviceProvider
         .GetRequiredService<RoleManager<IdentityRole>>();
 
+    var userManager = serviceProvider
+        .GetRequiredService<UserManager<ApplicationUser>>();
+
     await DbInitializer.SeedRolesAsync(roleManager);
+
+    await DbInitializer.SeedAdminAsync(
+        userManager,
+        builder.Configuration);
 }
 
 // Configure the HTTP request pipeline.

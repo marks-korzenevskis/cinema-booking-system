@@ -23,6 +23,10 @@ namespace CinemaBookingSystem.Controllers
         [AllowAnonymous]
         public IActionResult Register()
         {
+            if (User.Identity?.IsAuthenticated == true)
+            {
+                return RedirectToAction("Index", "Home");
+            }
             return View();
         }
 
@@ -77,6 +81,10 @@ namespace CinemaBookingSystem.Controllers
         [AllowAnonymous]
         public IActionResult Login()
         {
+            if (User.Identity?.IsAuthenticated == true)
+            {
+                return RedirectToAction("Index", "Home");
+            }
             return View();
         }
 
