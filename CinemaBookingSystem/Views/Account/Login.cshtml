@@ -1,0 +1,136 @@
+﻿
+@model CinemaBookingSystem.ViewModels.LoginViewModel
+
+@{
+    ViewData["Title"] = "Sign In";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+
+            <div class="row g-0 border border-secondary rounded-4 overflow-hidden">
+
+                <!-- Information panel -->
+                <div class="col-12 col-lg-5">
+                    <div class="h-100 bg-primary p-4 p-md-5 d-flex flex-column justify-content-between">
+
+                        <div>
+                            <span class="badge bg-light text-primary mb-3">
+                                WELCOME BACK
+                            </span>
+
+                            <h1 class="display-6 fw-bold text-white mb-3">
+                                Your next movie experience awaits.
+                            </h1>
+
+                            <p class="text-white-50">
+                                Sign in to explore movies, manage your
+                                bookings and enjoy your favorite films.
+                            </p>
+                        </div>
+
+                        <div class="my-4 d-flex flex-column gap-4">
+
+                            <div class="d-flex align-items-center gap-3">
+                                <i class="bi bi-film fs-3 text-white"></i>
+                                <span class="text-white fw-medium">
+                                    Explore movies
+                                </span>
+                            </div>
+
+                            <div class="d-flex align-items-center gap-3">
+                                <i class="bi bi-ticket-perforated fs-3 text-white"></i>
+                                <span class="text-white fw-medium">
+                                    Manage your bookings
+                                </span>
+                            </div>
+
+                            <div class="d-flex align-items-center gap-3">
+                                <i class="bi bi-person-circle fs-3 text-white"></i>
+                                <span class="text-white fw-medium">
+                                    Access your account
+                                </span>
+                            </div>
+
+                        </div>
+
+                        <p class="text-white-50 small mb-0">
+                            YOUR CINEMA EXPERIENCE AWAITS
+                        </p>
+
+                    </div>
+                </div>
+
+                <!-- Login form -->
+                <div class="col-12 col-lg-7">
+                    <div class="h-100 bg-body-tertiary p-4 p-md-5">
+
+                        <div class="mb-4">
+                            <h2 class="fw-bold">Welcome back</h2>
+                            <p class="text-secondary">
+                                Sign in to continue to your account.
+                            </p>
+                        </div>
+
+                        <form asp-controller="Account"
+                              asp-action="Login"
+                              method="post">
+
+                            <div asp-validation-summary="ModelOnly"
+                                 class="text-danger mb-3"></div>
+
+                            <div class="mb-3">
+                                <label asp-for="Email"
+                                       class="form-label"></label>
+
+                                <input asp-for="Email"
+                                       class="form-control"
+                                       placeholder="Enter your email address" />
+
+                                <span asp-validation-for="Email"
+                                      class="text-danger small"></span>
+                            </div>
+
+                            <div class="mb-4">
+                                <label asp-for="Password"
+                                       class="form-label"></label>
+
+                                <input asp-for="Password"
+                                       class="form-control"
+                                       placeholder="Enter your password" />
+
+                                <span asp-validation-for="Password"
+                                      class="text-danger small"></span>
+                            </div>
+
+                            <button type="submit"
+                                    class="btn btn-primary w-100">
+                                Sign in
+                            </button>
+
+                        </form>
+
+                        <div class="text-center mt-4">
+                            <span class="text-secondary">
+                                Don't have an account?
+                            </span>
+
+                            <a asp-controller="Account"
+                               asp-action="Register"
+                               class="text-decoration-none">
+                                Create account
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
