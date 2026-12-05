@@ -208,3 +208,8 @@ a {
     font-weight: 600;
     letter-spacing: 2px;
 }
+
+/* Admin sidebar */
+.admin-background {
+    background-color: #1B1925;
+}
