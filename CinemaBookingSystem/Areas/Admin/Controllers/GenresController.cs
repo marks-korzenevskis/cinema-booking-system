@@ -48,6 +48,7 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
 
             await _context.SaveChangesAsync();
 
+            TempData["SuccessMessage"] = "Genre created successfully!";
             return RedirectToAction(nameof(Index));
         }
         [HttpGet]
@@ -66,6 +67,7 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
                 Name = genre.Name
             };
 
+            TempData["SuccessMessage"] = "Genre created successfully!";
             return View(model);
         }
         [HttpPost]
