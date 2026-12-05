@@ -9,8 +9,6 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
     {
         public IActionResult Index()
         {
-            TempData["SuccessMessage"] = "Notifications are working!";
-
             return View();
         }
     }

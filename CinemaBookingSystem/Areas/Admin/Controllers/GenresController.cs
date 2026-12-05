@@ -20,8 +20,9 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
         public async Task<IActionResult> Index()
         {
             var genres = await _context.Genres
-                .OrderBy(g => g.Name)
-                .ToListAsync();
+            .Include(g => g.Movies)
+            .OrderBy(g => g.Name)
+            .ToListAsync();
 
             return View(genres);
         }
@@ -89,6 +90,27 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
             genre.Name = model.Name;
 
             await _context.SaveChangesAsync();
+
+            return RedirectToAction(nameof(Index));
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var genre = await _context.Genres
+                .Include(g => g.Movies)
+                .FirstOrDefaultAsync(g => g.Id == id);
+
+            if (genre == null)
+            {
+                return NotFound();
+            }
+
+            _context.Genres.Remove(genre);
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Genre deleted successfully!";
 
             return RedirectToAction(nameof(Index));
         }

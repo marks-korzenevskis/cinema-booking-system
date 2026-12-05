@@ -43,7 +43,7 @@
                         <tr>
                             <td>@genre.Id</td>
                             <td class="fw-semibold">@genre.Name</td>
-                            <td>—</td>
+                            <td>@genre.Movies.Count</td>
                             <td class="text-end">
                                 <a asp-area="Admin"
                                    asp-controller="Genres"
@@ -53,13 +53,12 @@
                                     <i class="bi bi-pencil"></i>
                                 </a>
 
-                                <a asp-area="Admin"
-                                   asp-controller="Genres"
-                                   asp-action="Delete"
-                                   asp-route-id="@genre.Id"
-                                   class="btn btn-sm btn-outline-danger">
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-danger"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#deleteGenreModal-@genre.Id">
                                     <i class="bi bi-trash"></i>
-                                </a>
+                                </button>
                             </td>
                         </tr>
                     }
@@ -77,8 +76,73 @@
                     </tr>
                 }
             </tbody>
-
         </table>
+        @foreach (var genre in Model)
+        {
+            <div class="modal fade"
+                 id="deleteGenreModal-@genre.Id"
+                 tabindex="-1"
+                 aria-labelledby="deleteGenreModalLabel-@genre.Id"
+                 aria-hidden="true">
+
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+
+                        <div class="modal-header">
+                            <h5 class="modal-title"
+                                id="deleteGenreModalLabel-@genre.Id">
+                                Delete Genre
+                            </h5>
+
+                            <button type="button"
+                                    class="btn-close"
+                                    data-bs-dismiss="modal"
+                                    aria-label="Close">
+                            </button>
+                        </div>
+
+                        <div class="modal-body">
+                            Are you sure you want to delete
+                            <strong>@genre.Name</strong>?
+
+                            @if (genre.Movies.Any())
+                            {
+                                <div class="alert alert-warning mt-3 mb-0">
+                                    This genre is associated with
+                                    <strong>@genre.Movies.Count</strong> movies.
+                                    The movies will not be deleted, but their association
+                                    with this genre will be removed.
+                                </div>
+                            }
+                        </div>
+
+                        <div class="modal-footer">
+
+                            <button type="button"
+                                    class="btn btn-secondary"
+                                    data-bs-dismiss="modal">
+                                Cancel
+                            </button>
+
+                            <form asp-action="Delete" method="post">
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden"
+                                       name="id"
+                                       value="@genre.Id" />
+
+                                <button type="submit" class="btn btn-danger">
+                                    <i class="bi bi-trash me-1"></i>
+                                    Delete
+                                </button>
+                            </form>
+
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        }
     </div>
 
 </div>
