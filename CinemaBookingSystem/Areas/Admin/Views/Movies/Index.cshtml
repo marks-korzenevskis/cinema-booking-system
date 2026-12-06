@@ -110,7 +110,9 @@
                                 </a>
 
                                 <button type="button"
-                                        class="btn btn-sm btn-outline-danger">
+                                        class="btn btn-sm btn-outline-danger"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#deleteMovieModal-@movie.Id">
                                     <i class="bi bi-trash"></i>
                                 </button>
                             </td>
@@ -132,6 +134,54 @@
             </tbody>
 
         </table>
+        @foreach (var movie in Model)
+        {
+            <div class="modal fade"
+                 id="deleteMovieModal-@movie.Id"
+                 tabindex="-1"
+                 aria-hidden="true">
+
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+
+                        <div class="modal-header">
+                            <h5 class="modal-title">Delete Movie</h5>
+                            <button type="button"
+                                    class="btn-close"
+                                    data-bs-dismiss="modal"
+                                    aria-label="Close">
+                            </button>
+                        </div>
+
+                        <div class="modal-body">
+                            Are you sure you want to delete
+                            <strong>@movie.Title</strong>?
+
+                            <p class="text-muted mb-0 mt-2">
+                                This action cannot be undone.
+                            </p>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button"
+                                    class="btn btn-outline-secondary"
+                                    data-bs-dismiss="modal">
+                                Cancel
+                            </button>
+
+                            <form asp-action="Delete" method="post">
+                                <input type="hidden" name="id" value="@movie.Id" />
+
+                                <button type="submit" class="btn btn-danger">
+                                    Delete
+                                </button>
+                            </form>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        }
     </div>
 
 </div>

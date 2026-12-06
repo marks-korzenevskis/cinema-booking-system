@@ -71,6 +71,36 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var movie = await _context.Movies
+                .Include(m => m.Screenings)
+                .FirstOrDefaultAsync(m => m.Id == id);
+
+            if (movie == null)
+            {
+                return NotFound();
+            }
+
+            if (movie.Screenings.Any())
+            {
+                TempData["ErrorMessage"] =
+                    "This movie cannot be deleted because it has associated screenings. Deactivate it instead.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            _context.Movies.Remove(movie);
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Movie deleted successfully!";
+
+            return RedirectToAction(nameof(Index));
+        }
+
         private async Task<List<SelectListItem>> GetAvailableGenresAsync()
         {
             return await _context.Genres
