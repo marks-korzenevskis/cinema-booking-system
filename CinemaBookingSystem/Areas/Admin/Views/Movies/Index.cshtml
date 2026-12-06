@@ -105,7 +105,7 @@
                                    asp-controller="Movies"
                                    asp-action="Edit"
                                    asp-route-id="@movie.Id"
-                                   class="btn btn-sm btn-outline-primary me-1">
+                                   class="btn btn-sm btn-outline-primary">
                                     <i class="bi bi-pencil"></i>
                                 </a>
 
@@ -121,6 +121,25 @@
                                    class="btn btn-sm btn-outline-info">
                                     <i class="bi bi-eye"></i>
                                 </a>
+
+                                <form asp-action="ToggleStatus" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@movie.Id" />
+
+                                    @if (movie.IsActive)
+                                    {
+                                        <button type="submit" class="btn btn-sm btn-outline-warning"
+                                                title="Deactivate">
+                                            <i class="bi bi-toggle-on"></i>
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button type="submit" class="btn btn-sm btn-outline-success"
+                                                title="Activate">
+                                            <i class="bi bi-toggle-off"></i>
+                                        </button>
+                                    }
+                                </form>
                             </td>
                         </tr>
                     }

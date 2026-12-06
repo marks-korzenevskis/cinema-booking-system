@@ -184,6 +184,27 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
 
             return View(movie);
         }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ToggleStatus(int id)
+        {
+            var movie = await _context.Movies.FindAsync(id);
+
+            if (movie == null)
+            {
+                return NotFound();
+            }
+
+            movie.IsActive = !movie.IsActive;
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = movie.IsActive
+                ? "Movie activated successfully!"
+                : "Movie deactivated successfully!";
+
+            return RedirectToAction(nameof(Index));
+        }
         private async Task<List<SelectListItem>> GetAvailableGenresAsync()
         {
             return await _context.Genres
