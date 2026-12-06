@@ -170,6 +170,20 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+        [HttpGet]
+        public async Task<IActionResult> Details(int id)
+        {
+            var movie = await _context.Movies
+                .Include(m => m.Genres)
+                .FirstOrDefaultAsync(m => m.Id == id);
+
+            if (movie == null)
+            {
+                return NotFound();
+            }
+
+            return View(movie);
+        }
         private async Task<List<SelectListItem>> GetAvailableGenresAsync()
         {
             return await _context.Genres
