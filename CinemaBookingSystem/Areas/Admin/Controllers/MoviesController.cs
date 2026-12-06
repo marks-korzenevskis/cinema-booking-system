@@ -101,6 +101,75 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id)
+        {
+            var movie = await _context.Movies
+                .Include(m => m.Genres)
+                .FirstOrDefaultAsync(m => m.Id == id);
+
+            if (movie == null)
+            {
+                return NotFound();
+            }
+
+            var model = new MovieViewModel
+            {
+                Id = movie.Id,
+                Title = movie.Title,
+                Description = movie.Description,
+                DurationMinutes = movie.DurationMinutes,
+                ReleaseDate = movie.ReleaseDate,
+                PosterUrl = movie.PosterUrl,
+                AgeRating = movie.AgeRating,
+
+                SelectedGenreIds = movie.Genres
+                    .Select(g => g.Id)
+                    .ToList(),
+
+                AvailableGenres = await GetAvailableGenresAsync()
+            };
+
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(MovieViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                model.AvailableGenres = await GetAvailableGenresAsync();
+                return View(model);
+            }
+
+            var movie = await _context.Movies
+                .Include(m => m.Genres)
+                .FirstOrDefaultAsync(m => m.Id == model.Id);
+
+            if (movie == null)
+            {
+                return NotFound();
+            }
+
+            var selectedGenres = await _context.Genres
+                .Where(g => model.SelectedGenreIds.Contains(g.Id))
+                .ToListAsync();
+
+            movie.Title = model.Title;
+            movie.Description = model.Description;
+            movie.DurationMinutes = model.DurationMinutes;
+            movie.ReleaseDate = model.ReleaseDate;
+            movie.PosterUrl = model.PosterUrl;
+            movie.AgeRating = model.AgeRating;
+            movie.Genres = selectedGenres;
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Movie updated successfully!";
+
+            return RedirectToAction(nameof(Index));
+        }
         private async Task<List<SelectListItem>> GetAvailableGenresAsync()
         {
             return await _context.Genres
