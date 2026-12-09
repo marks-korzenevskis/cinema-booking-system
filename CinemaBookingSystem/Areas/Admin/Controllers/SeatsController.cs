@@ -471,5 +471,24 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
 
             return RedirectToAction(nameof(Manage), new { hallId });
         }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ToggleStatus(int id)
+        {
+            var seat = await _context.Seats.FindAsync(id);
+
+            if (seat == null)
+                return NotFound();
+
+            seat.IsActive = !seat.IsActive;
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = seat.IsActive
+                ? "Seat activated successfully."
+                : "Seat deactivated successfully.";
+
+            return RedirectToAction(nameof(Manage), new { hallId = seat.CinemaHallId });
+        }
     }
 }

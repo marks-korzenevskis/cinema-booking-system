@@ -158,6 +158,17 @@
                                         data-bs-target="#deleteSeatModal-@seat.Id">
                                     <i class="bi bi-trash"></i>
                                 </button>
+
+                                <form asp-action="ToggleStatus" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@seat.Id" />
+
+                                    <button type="submit"
+                                            class="btn btn-sm @(seat.IsActive ? "btn-outline-warning" : "btn-outline-success")"
+                                            title="@(seat.IsActive ? "Deactivate" : "Activate")">
+
+                                        <i class="bi @(seat.IsActive ? "bi-toggle-on" : "bi-toggle-off")"></i>
+                                    </button>
+                                </form>
                             </td>
                         </tr>
                     }
