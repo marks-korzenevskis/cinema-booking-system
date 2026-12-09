@@ -170,5 +170,198 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
                 new { hallId = hall.Id }
             );
         }
+        [HttpGet]
+        public async Task<IActionResult> Generate(int hallId)
+        {
+            var hall = await _context.CinemaHalls
+                .Include(h => h.Seats)
+                .FirstOrDefaultAsync(h => h.Id == hallId);
+
+            if (hall == null)
+            {
+                return NotFound();
+            }
+
+            if (hall.Seats.Count >= 120)
+            {
+                TempData["ErrorMessage"] =
+                    "This cinema hall has reached the maximum capacity of 120 seats.";
+
+                return RedirectToAction(
+                    nameof(Manage),
+                    new { hallId = hall.Id }
+                );
+            }
+
+            var model = new GenerateSeatsViewModel
+            {
+                CinemaHallId = hall.Id
+            };
+
+            return View(model);
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Generate(GenerateSeatsViewModel model)
+        {
+            var hall = await _context.CinemaHalls
+                .Include(h => h.Seats)
+                .FirstOrDefaultAsync(h => h.Id == model.CinemaHallId);
+
+            if (hall == null)
+            {
+                return NotFound();
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            if (hall.Seats.Count >= 120)
+            {
+                TempData["ErrorMessage"] =
+                    "This cinema hall has reached the maximum capacity of 120 seats.";
+
+                return RedirectToAction(
+                    nameof(Manage),
+                    new { hallId = hall.Id }
+                );
+            }
+
+            var existingSeats = hall.Seats
+                .Select(s => $"{s.RowNumber}{s.SeatNumber}")
+                .ToHashSet();
+
+            for (int row = 0; row < model.NumberOfRows; row++)
+            {
+                string rowNumber = ((char)('A' + row)).ToString();
+
+                for (int seatNumber = 1; seatNumber <= model.SeatsPerRow; seatNumber++)
+                {
+                    string seatKey = $"{rowNumber}{seatNumber}";
+
+                    if (existingSeats.Contains(seatKey))
+                    {
+                        model.SkippedSeats++;
+                        continue;
+                    }
+
+                    model.SeatsToCreate.Add(seatKey);
+                }
+            }
+
+            int availableCapacity = 120 - hall.Seats.Count;
+
+            if (model.SeatsToCreate.Count > availableCapacity)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    $"Cannot generate {model.SeatsToCreate.Count} seats. " +
+                    $"Only {availableCapacity} seats can still be added to this hall."
+                );
+
+                return View(model);
+            }
+
+            return View("Preview", model);
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Confirm(GenerateSeatsViewModel model)
+        {
+            var hall = await _context.CinemaHalls
+                .Include(h => h.Seats)
+                .FirstOrDefaultAsync(h => h.Id == model.CinemaHallId);
+
+            if (hall == null)
+            {
+                return NotFound();
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return View("Generate", model);
+            }
+
+            if (hall.Seats.Count >= 120)
+            {
+                TempData["ErrorMessage"] =
+                    "This cinema hall has reached the maximum capacity of 120 seats.";
+
+                return RedirectToAction(
+                    nameof(Manage),
+                    new { hallId = hall.Id }
+                );
+            }
+
+            var existingSeats = hall.Seats
+                .Select(s => $"{s.RowNumber}{s.SeatNumber}")
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            var seatsToCreate = new List<Seat>();
+            int skippedSeats = 0;
+
+            for (int row = 0; row < model.NumberOfRows; row++)
+            {
+                string rowNumber = ((char)('A' + row)).ToString();
+
+                for (int seatNumber = 1; seatNumber <= model.SeatsPerRow; seatNumber++)
+                {
+                    string seatKey = $"{rowNumber}{seatNumber}";
+
+                    if (existingSeats.Contains(seatKey))
+                    {
+                        skippedSeats++;
+                        continue;
+                    }
+
+                    seatsToCreate.Add(new Seat
+                    {
+                        CinemaHallId = hall.Id,
+                        RowNumber = rowNumber,
+                        SeatNumber = seatNumber,
+                        SeatType = SeatType.Standard
+                    });
+                }
+            }
+
+            int availableCapacity = 120 - hall.Seats.Count;
+
+            if (seatsToCreate.Count > availableCapacity)
+            {
+                TempData["ErrorMessage"] =
+                    $"Cannot generate {seatsToCreate.Count} seats. " +
+                    $"Only {availableCapacity} seats can still be added.";
+
+                return RedirectToAction(
+                    nameof(Manage),
+                    new { hallId = hall.Id }
+                );
+            }
+
+            if (seatsToCreate.Count == 0)
+            {
+                TempData["ErrorMessage"] =
+                    "No new seats were generated. All requested seats already exist.";
+
+                return RedirectToAction(
+                    nameof(Manage),
+                    new { hallId = hall.Id }
+                );
+            }
+
+            _context.Seats.AddRange(seatsToCreate);
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] =
+                $"Successfully generated {seatsToCreate.Count} seats. {skippedSeats} existing seats were skipped.";
+
+            return RedirectToAction(
+                nameof(Manage),
+                new { hallId = hall.Id }
+            );
+        }
     }
 }

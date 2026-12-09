@@ -12,6 +12,15 @@
         </p>
     </div>
     <div class="d-flex gap-2">
+        <a asp-area="Admin"
+           asp-controller="Seats"
+           asp-action="Manage"
+           asp-route-hallId="@Model.Id"
+           class="btn btn-outline-primary">
+            <i class="bi bi-grid-3x3-gap me-1"></i>
+            Manage Seats
+        </a>
+
         <a asp-action="Edit"
            asp-route-id="@Model.Id"
            class="btn btn-primary">

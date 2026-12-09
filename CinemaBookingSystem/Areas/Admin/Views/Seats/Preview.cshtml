@@ -1,0 +1,95 @@
+﻿@model CinemaBookingSystem.ViewModels.Admin.Seats.GenerateSeatsViewModel
+
+@{
+    ViewData["Title"] = "Preview Seat Generation";
+}
+
+<div class="mb-4">
+    <h2 class="fw-bold">Preview Seat Generation</h2>
+    <p class="text-muted">
+        Review the seats before confirming generation.
+    </p>
+</div>
+
+<div class="cinema-surface rounded-3 p-4 shadow-sm">
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="cinema-card rounded-3 p-3 h-100">
+                <div class="text-muted small">Seats to Create</div>
+                <h3 class="fw-bold mb-0">
+                    @Model.SeatsToCreate.Count
+                </h3>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="cinema-card rounded-3 p-3 h-100">
+                <div class="text-muted small">Seats Skipped</div>
+                <h3 class="fw-bold mb-0">
+                    @Model.SkippedSeats
+                </h3>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="cinema-card rounded-3 p-3 h-100">
+                <div class="text-muted small">Seat Type</div>
+                <h3 class="fw-bold mb-0">Standard</h3>
+            </div>
+        </div>
+
+    </div>
+
+    <h5 class="fw-semibold mb-3">Seats to be generated</h5>
+
+    @if (Model.SeatsToCreate.Any())
+    {
+        <div class="d-flex flex-wrap gap-2 mb-4">
+            @foreach (var seat in Model.SeatsToCreate)
+            {
+                <span class="badge rounded-pill bg-primary px-3 py-2">
+                    @seat
+                </span>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning">
+            No new seats will be generated. All requested seats already exist.
+        </div>
+    }
+
+    <div class="border-top pt-3">
+
+        <form asp-action="Confirm" method="post">
+
+            <input type="hidden" asp-for="CinemaHallId" />
+            <input type="hidden" asp-for="NumberOfRows" />
+            <input type="hidden" asp-for="SeatsPerRow" />
+
+            <div class="d-flex gap-2">
+
+                @if (Model.SeatsToCreate.Any())
+                {
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle me-1"></i>
+                        Confirm Generation
+                    </button>
+                }
+
+                <a asp-action="Manage"
+                   asp-route-hallId="@Model.CinemaHallId"
+                   class="btn btn-outline-secondary">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
