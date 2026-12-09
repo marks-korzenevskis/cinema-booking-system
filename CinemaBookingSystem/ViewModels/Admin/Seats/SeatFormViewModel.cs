@@ -5,6 +5,8 @@ namespace CinemaBookingSystem.ViewModels.Admin.Seats
 {
     public class SeatFormViewModel
     {
+        public int Id { get; set; }
+
         public int CinemaHallId { get; set; }
 
         [Required(ErrorMessage = "Row number is required.")]

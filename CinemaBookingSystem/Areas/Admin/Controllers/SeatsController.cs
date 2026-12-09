@@ -363,5 +363,83 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
                 new { hallId = hall.Id }
             );
         }
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id)
+        {
+            var seat = await _context.Seats.FirstOrDefaultAsync(s => s.Id == id);
+
+            if (seat == null)
+                return NotFound();
+
+            var model = new SeatFormViewModel
+            {
+                CinemaHallId = seat.CinemaHallId,
+                RowNumber = seat.RowNumber,
+                SeatNumber = seat.SeatNumber,
+                SeatType = seat.SeatType
+            };
+
+            return View(model);
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(SeatFormViewModel model)
+        {
+            var seat = await _context.Seats.FindAsync(model.Id);
+
+            if (seat == null)
+                return NotFound();
+
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var rowNumber = model.RowNumber.Trim().ToUpperInvariant();
+
+            var hallSeats = await _context.Seats
+                .Where(s => s.CinemaHallId == seat.CinemaHallId && s.Id != seat.Id)
+                .ToListAsync();
+
+            bool rowExists = hallSeats.Any(s => s.RowNumber == rowNumber);
+
+            if (!rowExists && hallSeats.Select(s => s.RowNumber).Distinct().Count() >= 10)
+            {
+                ModelState.AddModelError(
+                    nameof(model.RowNumber),
+                    "A cinema hall cannot have more than 10 rows.");
+            }
+
+            int seatsInRow = hallSeats.Count(s => s.RowNumber == rowNumber);
+
+            if (seatsInRow >= 12)
+            {
+                ModelState.AddModelError(
+                    nameof(model.SeatNumber),
+                    "A row cannot contain more than 12 seats.");
+            }
+
+            bool seatExists = hallSeats.Any(s =>
+                s.RowNumber == rowNumber &&
+                s.SeatNumber == model.SeatNumber);
+
+            if (seatExists)
+            {
+                ModelState.AddModelError(
+                    nameof(model.SeatNumber),
+                    "This seat already exists in the selected row.");
+            }
+
+            if (!ModelState.IsValid)
+                return View(model);
+
+            seat.RowNumber = rowNumber;
+            seat.SeatNumber = model.SeatNumber;
+            seat.SeatType = model.SeatType;
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Seat updated successfully.";
+
+            return RedirectToAction(nameof(Manage), new { hallId = seat.CinemaHallId });
+        }
     }
 }

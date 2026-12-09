@@ -142,17 +142,18 @@
                                 }
                             </td>
                             <td class="text-end">
-                                <button type="button"
-                                        class="btn btn-sm btn-outline-primary"
-                                        title="Edit"
-                                        disabled>
-                                    <i class="bi bi-pencil"></i>
-                                </button>
+                                <a asp-area="Admin"
+                                   asp-controller="Seats"
+                                   asp-action="Edit"
+                                   asp-route-id="@seat.Id"
+                                   class="btn btn-sm btn-outline-primary"
+                                   title="Edit">
+                                   <i class="bi bi-pencil"></i>
+                                </a>
 
                                 <button type="button"
                                         class="btn btn-sm btn-outline-danger"
-                                        title="Delete"
-                                        disabled>
+                                        title="Delete">
                                     <i class="bi bi-trash"></i>
                                 </button>
                             </td>
