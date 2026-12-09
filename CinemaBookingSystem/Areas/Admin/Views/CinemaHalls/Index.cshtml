@@ -117,6 +117,15 @@
                                         </button>
                                     }
                                 </form>
+
+                                <a asp-area="Admin"
+                                   asp-controller="Seats"
+                                   asp-action="Manage"
+                                   asp-route-hallId="@hall.Id"
+                                   class="btn btn-sm btn-outline-success"
+                                   title="Manage Seats">
+                                    <i class="bi bi-grid-3x3-gap"></i>
+                                </a>
                             </td>
                         </tr>
                     }

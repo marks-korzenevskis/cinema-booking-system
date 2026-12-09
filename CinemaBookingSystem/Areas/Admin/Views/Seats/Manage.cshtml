@@ -1,0 +1,154 @@
+﻿@model CinemaBookingSystem.ViewModels.Admin.Seats.ManageSeatsViewModel
+
+@{
+    ViewData["Title"] = "Manage Seats";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Manage Seats</h2>
+        <p class="text-muted mb-0">
+            Manage seats for @Model.CinemaHallName.
+        </p>
+    </div>
+
+    <a asp-area="Admin"
+       asp-controller="CinemaHalls"
+       asp-action="Index"
+       class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>
+        Back to Halls
+    </a>
+</div>
+
+<!-- Hall Information -->
+<div class="cinema-surface rounded-3 shadow-sm p-3 mb-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <span class="text-muted small">
+                Cinema Hall #@Model.CinemaHallId
+            </span>
+            <h4 class="fw-bold mb-0">@Model.CinemaHallName</h4>
+        </div>
+
+        @if (Model.IsHallActive)
+        {
+            <span class="badge bg-success">Active</span>
+        }
+        else
+        {
+            <span class="badge bg-secondary">Inactive</span>
+        }
+    </div>
+</div>
+
+<!-- Seat Statistics -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="cinema-card rounded-3 shadow-sm p-3 h-100">
+            <div class="text-muted small mb-1">Total Seats</div>
+            <h3 class="fw-bold mb-0">@Model.TotalSeats</h3>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="cinema-card rounded-3 shadow-sm p-3 h-100">
+            <div class="text-muted small mb-1">Standard Seats</div>
+            <h3 class="fw-bold mb-0">@Model.StandardSeats</h3>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="cinema-card rounded-3 shadow-sm p-3 h-100">
+            <div class="text-muted small mb-1">VIP Seats</div>
+            <h3 class="fw-bold mb-0">@Model.VipSeats</h3>
+        </div>
+    </div>
+</div>
+
+<!-- Seat Management -->
+<div class="cinema-surface rounded-3 shadow-sm p-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h5 class="fw-bold mb-1">Seats</h5>
+            <p class="text-muted small mb-0">
+                All seats belonging to this cinema hall.
+            </p>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle cinema-table">
+            <thead>
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Row</th>
+                    <th scope="col">Seat Number</th>
+                    <th scope="col">Type</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Seats.Any())
+                {
+                    @foreach (var seat in Model.Seats)
+                    {
+                        <tr>
+                            <td>@seat.Id</td>
+                            <td class="fw-semibold">@seat.RowNumber</td>
+                            <td>@seat.SeatNumber</td>
+                            <td>
+                                @if (seat.SeatType == CinemaBookingSystem.Models.Entities.SeatType.VIP)
+                                {
+                                    <span class="badge bg-primary">VIP</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Standard</span>
+                                }
+                            </td>
+                            <td>
+                                @if (seat.IsActive)
+                                {
+                                    <span class="badge bg-success">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Inactive</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-primary"
+                                        title="Edit"
+                                        disabled>
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-danger"
+                                        title="Delete"
+                                        disabled>
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="text-center py-5">
+                            <i class="bi bi-grid-3x3-gap fs-1 text-muted"></i>
+                            <h6 class="mt-3">No seats found</h6>
+                            <p class="text-muted small mb-0">
+                                Add seats or generate multiple seats to get started.
+                            </p>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
