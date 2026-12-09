@@ -108,5 +108,31 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+        [HttpGet]
+        public async Task<IActionResult> Details(int id)
+        {
+            var hall = await _context.CinemaHalls
+                .Where(h => h.Id == id)
+                .Select(h => new CinemaHallDetailsViewModel
+                {
+                    Id = h.Id,
+                    Name = h.Name,
+                    IsActive = h.IsActive,
+                    TotalSeats = h.Seats.Count(),
+                    StandardSeats = h.Seats.Count(s =>
+                        s.SeatType == SeatType.Standard),
+                    VipSeats = h.Seats.Count(s =>
+                        s.SeatType == SeatType.VIP),
+                    TotalScreenings = h.Screenings.Count()
+                })
+                .FirstOrDefaultAsync();
+
+            if (hall == null)
+            {
+                return NotFound();
+            }
+
+            return View(hall);
+        }
     }
 }
