@@ -1,5 +1,4 @@
-﻿
-using CinemaBookingSystem.Models.Entities;
+﻿using CinemaBookingSystem.Models.Entities;
 
 namespace CinemaBookingSystem.ViewModels.Admin.Seats
 {

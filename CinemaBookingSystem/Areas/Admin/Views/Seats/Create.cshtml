@@ -1,0 +1,69 @@
+﻿@model CinemaBookingSystem.ViewModels.Admin.Seats.SeatFormViewModel
+
+@{
+    ViewData["Title"] = "Add Seat";
+}
+
+<div class="mb-4">
+    <h2 class="fw-bold mb-1">Add Seat</h2>
+    <p class="text-muted mb-0">
+        Add a new seat to the selected cinema hall.
+    </p>
+</div>
+
+<div class="cinema-surface rounded-3 shadow-sm p-4">
+    <form asp-action="Create" method="post">
+
+        <input type="hidden" asp-for="CinemaHallId" />
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="RowNumber" class="form-label"></label>
+            <input asp-for="RowNumber"
+                   class="form-control"
+                   placeholder="Example: A" />
+            <span asp-validation-for="RowNumber"
+                  class="text-danger small"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="SeatNumber" class="form-label"></label>
+            <input asp-for="SeatNumber"
+                   type="number"
+                   class="form-control"
+                   min="1"
+                   max="12" />
+            <span asp-validation-for="SeatNumber"
+                  class="text-danger small"></span>
+        </div>
+
+        <div class="mb-4">
+            <label asp-for="SeatType" class="form-label"></label>
+            <select asp-for="SeatType"
+                    asp-items="Html.GetEnumSelectList<CinemaBookingSystem.Models.Entities.SeatType>()"
+                    class="form-select">
+            </select>
+            <span asp-validation-for="SeatType"
+                  class="text-danger small"></span>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+            <a asp-action="Manage"
+               asp-route-hallId="@Model.CinemaHallId"
+               class="btn btn-outline-secondary">
+                Cancel
+            </a>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-1"></i>
+                Add Seat
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
