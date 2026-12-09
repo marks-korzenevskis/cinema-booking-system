@@ -153,7 +153,9 @@
 
                                 <button type="button"
                                         class="btn btn-sm btn-outline-danger"
-                                        title="Delete">
+                                        title="Delete"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#deleteSeatModal-@seat.Id">
                                     <i class="bi bi-trash"></i>
                                 </button>
                             </td>
@@ -173,6 +175,60 @@
                     </tr>
                 }
             </tbody>
+            @foreach (var seat in Model.Seats)
+            {
+                <div class="modal fade"
+                     id="deleteSeatModal-@seat.Id"
+                     tabindex="-1"
+                     aria-hidden="true">
+
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+
+                            <div class="modal-header">
+                                <h5 class="modal-title">Delete Seat</h5>
+
+                                <button type="button"
+                                        class="btn-close"
+                                        data-bs-dismiss="modal"
+                                        aria-label="Close">
+                                </button>
+                            </div>
+
+                            <div class="modal-body">
+                                Are you sure you want to delete seat
+                                <strong>@seat.RowNumber@seat.SeatNumber</strong>?
+
+                                <p class="text-muted mb-0 mt-2">
+                                    This action cannot be undone.
+                                </p>
+
+                                <p class="text-muted small mt-2 mb-0">
+                                    A seat can only be deleted if it has no
+                                    associated order history or seat holds.
+                                </p>
+                            </div>
+
+                            <div class="modal-footer">
+                                <button type="button"
+                                        class="btn btn-outline-secondary"
+                                        data-bs-dismiss="modal">
+                                    Cancel
+                                </button>
+
+                                <form asp-action="Delete" method="post">
+                                    <input type="hidden" name="id" value="@seat.Id" />
+
+                                    <button type="submit" class="btn btn-danger">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            }
         </table>
     </div>
 </div>

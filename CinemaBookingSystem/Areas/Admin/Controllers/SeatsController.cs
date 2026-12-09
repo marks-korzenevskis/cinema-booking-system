@@ -441,5 +441,35 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
 
             return RedirectToAction(nameof(Manage), new { hallId = seat.CinemaHallId });
         }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var seat = await _context.Seats
+                .Include(s => s.OrderItems)
+                .Include(s => s.SeatHolds)
+                .FirstOrDefaultAsync(s => s.Id == id);
+
+            if (seat == null)
+                return NotFound();
+
+            int hallId = seat.CinemaHallId;
+
+            if (seat.OrderItems.Any() || seat.SeatHolds.Any())
+            {
+                TempData["ErrorMessage"] =
+                    "This seat cannot be deleted because it has order history or seat holds.";
+
+                return RedirectToAction(nameof(Manage), new { hallId });
+            }
+
+            _context.Seats.Remove(seat);
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Seat deleted successfully.";
+
+            return RedirectToAction(nameof(Manage), new { hallId });
+        }
     }
 }
