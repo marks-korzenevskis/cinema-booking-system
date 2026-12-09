@@ -134,5 +134,62 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
 
             return View(hall);
         }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var hall = await _context.CinemaHalls
+                .Include(h => h.Seats)
+                .FirstOrDefaultAsync(h => h.Id == id);
+
+            if (hall == null)
+            {
+                return NotFound();
+            }
+
+            bool hasScreenings = await _context.Screenings
+                .AnyAsync(s => s.CinemaHallId == id);
+
+            bool hasBookedSeats = hall.Seats
+                .Any(s => s.OrderItems.Any());
+
+            if (hasScreenings || hasBookedSeats)
+            {
+                TempData["ErrorMessage"] =
+                    "This cinema hall cannot be deleted because it has associated screenings or seats used in order history.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            _context.CinemaHalls.Remove(hall);
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Cinema hall deleted successfully.";
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ToggleStatus(int id)
+        {
+            var hall = await _context.CinemaHalls.FindAsync(id);
+
+            if (hall == null)
+            {
+                return NotFound();
+            }
+
+            hall.IsActive = !hall.IsActive;
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = hall.IsActive
+                ? "Cinema hall activated successfully."
+                : "Cinema hall deactivated successfully.";
+
+            return RedirectToAction(nameof(Index));
+        }
     }
 }
