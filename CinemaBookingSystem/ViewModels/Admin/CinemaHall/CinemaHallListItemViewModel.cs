@@ -1,4 +1,6 @@
-﻿namespace CinemaBookingSystem.ViewModels.Admin.CinemaHall
+﻿using CinemaBookingSystem.Models.Entities;
+
+namespace CinemaBookingSystem.ViewModels.Admin.CinemaHall
 {
     public class CinemaHallListItemViewModel
     {

@@ -66,6 +66,9 @@
     </div>
 </div>
 
+<!-- Seat Layout -->
+<partial name="_SeatLayout" model="Model.Seats" />
+
 <!-- Seat Management -->
 <div class="cinema-surface rounded-3 shadow-sm p-3">
     <div class="d-flex justify-content-between align-items-center mb-3">
@@ -121,7 +124,7 @@
                             <td>
                                 @if (seat.SeatType == CinemaBookingSystem.Models.Entities.SeatType.VIP)
                                 {
-                                    <span class="badge bg-primary">VIP</span>
+                                    <span class="badge bg-warning text-dark">VIP</span>
                                 }
                                 else
                                 {

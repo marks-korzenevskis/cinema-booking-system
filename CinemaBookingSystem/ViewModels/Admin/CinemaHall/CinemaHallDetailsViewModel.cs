@@ -1,4 +1,6 @@
-﻿namespace CinemaBookingSystem.ViewModels.Admin.CinemaHall
+﻿using CinemaBookingSystem.Models.Entities;
+
+namespace CinemaBookingSystem.ViewModels.Admin.CinemaHall
 {
     public class CinemaHallDetailsViewModel
     {
@@ -15,5 +17,6 @@
         public int VipSeats { get; set; }
 
         public int TotalScreenings { get; set; }
+        public List<Seat> Seats { get; set; } = new();
     }
 }
