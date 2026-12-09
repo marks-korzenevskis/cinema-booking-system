@@ -66,5 +66,47 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id)
+        {
+            var hall = await _context.CinemaHalls.FindAsync(id);
+
+            if (hall == null)
+            {
+                return NotFound();
+            }
+
+            var model = new CinemaHallFormViewModel
+            {
+                Id = hall.Id,
+                Name = hall.Name
+            };
+
+            return View(model);
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(CinemaHallFormViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var hall = await _context.CinemaHalls.FindAsync(model.Id);
+
+            if (hall == null)
+            {
+                return NotFound();
+            }
+
+            hall.Name = model.Name;
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Cinema hall updated successfully.";
+
+            return RedirectToAction(nameof(Index));
+        }
     }
 }
