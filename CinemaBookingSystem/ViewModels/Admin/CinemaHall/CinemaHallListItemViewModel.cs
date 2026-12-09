@@ -1,0 +1,17 @@
+﻿namespace CinemaBookingSystem.ViewModels.Admin.CinemaHall
+{
+    public class CinemaHallListItemViewModel
+    {
+        public int Id { get; set; }
+
+        public string Name { get; set; } = string.Empty;
+
+        public bool IsActive { get; set; }
+
+        public int TotalSeats { get; set; }
+
+        public int StandardSeats { get; set; }
+
+        public int VipSeats { get; set; }
+    }
+}
