@@ -1,0 +1,50 @@
+﻿@model CinemaBookingSystem.ViewModels.Admin.CinemaHall.CinemaHallFormViewModel
+
+@{
+    ViewData["Title"] = "Add Cinema Hall";
+}
+
+<div class="mb-4">
+    <h2 class="fw-bold mb-1">Add Cinema Hall</h2>
+    <p class="text-muted mb-0">
+        Add a new cinema hall.
+    </p>
+</div>
+
+<div class="cinema-surface rounded-3 shadow-sm p-4">
+    <form asp-action="Create" method="post">
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger mb-3">
+        </div>
+
+        <div class="mb-4">
+            <label asp-for="Name" class="form-label"></label>
+
+            <input asp-for="Name"
+                   class="form-control"
+                   placeholder="Enter cinema hall name" />
+
+            <span asp-validation-for="Name"
+                  class="text-danger small">
+            </span>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+            <a asp-action="Index"
+               class="btn btn-outline-secondary">
+                Cancel
+            </a>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-1"></i>
+                Create Hall
+            </button>
+        </div>
+
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -40,5 +40,31 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
 
             return View(halls);
         }
+        [HttpGet]
+        public IActionResult Create()
+        {
+            return View();
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(CinemaHallFormViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var hall = new CinemaHall
+            {
+                Name = model.Name
+            };
+
+            _context.CinemaHalls.Add(hall);
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Cinema hall created successfully.";
+
+            return RedirectToAction(nameof(Index));
+        }
     }
 }
