@@ -7,11 +7,11 @@ namespace CinemaBookingSystem.ViewModels.Admin.Screenings
     {
         public int Id { get; set; }
 
-        [Required(ErrorMessage = "Please select a movie.")]
+        [Range(1, int.MaxValue, ErrorMessage = "Please select a movie.")]
         [Display(Name = "Movie")]
         public int MovieId { get; set; }
 
-        [Required(ErrorMessage = "Please select a cinema hall.")]
+        [Range(1, int.MaxValue, ErrorMessage = "Please select a cinema hall.")]
         [Display(Name = "Cinema Hall")]
         public int CinemaHallId { get; set; }
 
@@ -30,6 +30,8 @@ namespace CinemaBookingSystem.ViewModels.Admin.Screenings
             ErrorMessage = "VIP price must be between 0.01 and 1000.")]
         [Display(Name = "VIP Price (€)")]
         public decimal VipPrice { get; set; }
+
+        public Dictionary<int, int> MovieDurations { get; set; } = new();
 
         public List<SelectListItem> AvailableMovies { get; set; } = new();
 

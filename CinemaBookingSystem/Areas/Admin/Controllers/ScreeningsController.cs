@@ -1,7 +1,9 @@
 ﻿using CinemaBookingSystem.Data;
+using CinemaBookingSystem.Models.Entities;
 using CinemaBookingSystem.ViewModels.Admin.Screenings;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
 namespace CinemaBookingSystem.Areas.Admin.Controllers
@@ -49,6 +51,170 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
             return View(screenings);
         }
 
+        [HttpGet]
+        public async Task<IActionResult> Create()
+        {
+            var viewModel = new ScreeningFormViewModel();
+
+            await PopulateDropdownsAsync(viewModel);
+
+            return View(viewModel);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(ScreeningFormViewModel viewModel)
+        {
+            if (!ModelState.IsValid)
+            {
+                await PopulateDropdownsAsync(viewModel);
+                return View(viewModel);
+            }
+
+            var movie = await _context.Movies
+                .FirstOrDefaultAsync(m =>
+                    m.Id == viewModel.MovieId && m.IsActive);
+
+            if (movie == null)
+            {
+                ModelState.AddModelError(
+                    nameof(viewModel.MovieId),
+                    "Selected movie does not exist or is inactive.");
+            }
+
+            var hall = await _context.CinemaHalls
+                .FirstOrDefaultAsync(h =>
+                    h.Id == viewModel.CinemaHallId && h.IsActive);
+
+            if (hall == null)
+            {
+                ModelState.AddModelError(
+                    nameof(viewModel.CinemaHallId),
+                    "Selected cinema hall does not exist or is inactive.");
+            }
+
+            if (movie == null || hall == null)
+            {
+                await PopulateDropdownsAsync(viewModel);
+                return View(viewModel);
+            }
+
+            // Convert the selected Riga local time to UTC.
+            var rigaTimeZone = GetRigaTimeZone();
+
+            var localStartTime = DateTime.SpecifyKind(
+                viewModel.StartTime,
+                DateTimeKind.Unspecified);
+
+            if (localStartTime == default)
+            {
+                ModelState.AddModelError(
+                    nameof(viewModel.StartTime),
+                    "Please select a valid start time.");
+            }
+            else if (rigaTimeZone.IsInvalidTime(localStartTime))
+            {
+                ModelState.AddModelError(
+                    nameof(viewModel.StartTime),
+                    "The selected time does not exist due to the daylight saving time change.");
+            }
+            else if (rigaTimeZone.IsAmbiguousTime(localStartTime))
+            {
+                ModelState.AddModelError(
+                    nameof(viewModel.StartTime),
+                    "The selected time is ambiguous due to the daylight saving time change.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                await PopulateDropdownsAsync(viewModel);
+                return View(viewModel);
+            }
+
+            var startTimeUtc = TimeZoneInfo.ConvertTimeToUtc(
+                localStartTime,
+                rigaTimeZone);
+
+            if (startTimeUtc <= DateTime.UtcNow)
+            {
+                ModelState.AddModelError(
+                    nameof(viewModel.StartTime),
+                    "Screening start time must be in the future.");
+
+                await PopulateDropdownsAsync(viewModel);
+                return View(viewModel);
+            }
+            var endTimeUtc = startTimeUtc.AddMinutes(movie.DurationMinutes);
+
+            // Add the 15-minute buffer for scheduling conflict checks.
+            var bufferedEndTimeUtc = endTimeUtc.AddMinutes(15);
+
+            var hasConflict = await _context.Screenings
+                .AnyAsync(s =>
+                    s.CinemaHallId == hall.Id &&
+                    s.IsActive &&
+                    s.StartTime < bufferedEndTimeUtc &&
+                    s.EndTime.AddMinutes(15) > startTimeUtc);
+
+            if (hasConflict)
+            {
+                ModelState.AddModelError(
+                    nameof(viewModel.StartTime),
+                    "The selected cinema hall is already occupied during this time. " +
+                    "There must be at least 15 minutes between screenings.");
+
+                await PopulateDropdownsAsync(viewModel);
+                return View(viewModel);
+            }
+
+            var screening = new Screening
+            {
+                MovieId = movie.Id,
+                CinemaHallId = hall.Id,
+                StartTime = startTimeUtc,
+                EndTime = endTimeUtc,
+                StandardPrice = viewModel.StandardPrice,
+                VipPrice = viewModel.VipPrice,
+                IsActive = true
+            };
+
+            _context.Screenings.Add(screening);
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Screening created successfully.";
+
+            return RedirectToAction(nameof(Index));
+        }
+        private async Task PopulateDropdownsAsync(
+            ScreeningFormViewModel viewModel)
+        {
+            viewModel.AvailableMovies = await _context.Movies
+                .AsNoTracking()
+                .Where(m => m.IsActive)
+                .OrderBy(m => m.Title)
+                .Select(m => new SelectListItem
+                {
+                    Value = m.Id.ToString(),
+                    Text = m.Title
+                })
+                .ToListAsync();
+
+            viewModel.AvailableCinemaHalls = await _context.CinemaHalls
+                .AsNoTracking()
+                .Where(h => h.IsActive)
+                .OrderBy(h => h.Name)
+                .Select(h => new SelectListItem
+                {
+                    Value = h.Id.ToString(),
+                    Text = h.Name
+                })
+                .ToListAsync();
+
+            viewModel.MovieDurations = await _context.Movies
+                .AsNoTracking()
+                .Where(m => m.IsActive)
+                .ToDictionaryAsync(m => m.Id, m => m.DurationMinutes);
+        }
         private static DateTime ConvertUtcToRigaTime(
             DateTime utcTime, TimeZoneInfo timeZone)
         {

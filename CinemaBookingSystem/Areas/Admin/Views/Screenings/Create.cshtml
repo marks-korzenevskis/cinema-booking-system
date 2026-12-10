@@ -1,0 +1,205 @@
+﻿@model CinemaBookingSystem.ViewModels.Admin.Screenings.ScreeningFormViewModel
+
+@{
+    ViewData["Title"] = "Add Screening";
+}
+
+<div class="container-fluid">
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Add Screening</h2>
+            <p class="text-muted mb-0">
+                Schedule a new screening in your cinema.
+            </p>
+        </div>
+
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Screenings
+        </a>
+    </div>
+
+    <div class="cinema-surface rounded-3 shadow-sm p-4">
+
+        <form asp-action="Create" method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3">
+            </div>
+
+            <div class="row g-3">
+
+                <div class="col-12">
+                    <label asp-for="MovieId" class="form-label"></label>
+
+                    <select asp-for="MovieId"
+                            class="form-select"
+                            id="movieSelect">
+                        <option value="">Select a movie</option>
+
+                        @foreach (var movie in Model.AvailableMovies)
+                        {
+                            var movieId = int.Parse(movie.Value!);
+                            var duration = Model.MovieDurations[movieId];
+
+                            <option value="@movie.Value"
+                                    data-duration="@duration">
+                                @movie.Text (@duration min)
+                            </option>
+                        }
+                    </select>
+
+                    <span asp-validation-for="MovieId"
+                          class="text-danger">
+                    </span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="CinemaHallId"
+                           class="form-label"></label>
+
+                    <select asp-for="CinemaHallId"
+                            asp-items="Model.AvailableCinemaHalls"
+                            class="form-select">
+                        <option value="">Select a cinema hall</option>
+                    </select>
+
+                    <span asp-validation-for="CinemaHallId"
+                          class="text-danger">
+                    </span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="StartTime" class="form-label"></label>
+
+                    <input asp-for="StartTime"
+                           type="datetime-local"
+                           class="form-control"
+                           id="startTimeInput" />
+
+                    <span asp-validation-for="StartTime"
+                          class="text-danger">
+                    </span>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">End Time</label>
+
+                    <input type="text"
+                           class="form-control"
+                           id="endTimePreview"
+                           placeholder="Calculated automatically"
+                           readonly />
+
+                    <div class="form-text">
+                        Automatically calculated using the movie duration.
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="StandardPrice"
+                           class="form-label"></label>
+
+                    <div class="input-group">
+                        <input asp-for="StandardPrice"
+                               type="number"
+                               class="form-control"
+                               step="0.01"
+                               min="0.01"
+                               max="1000"
+                               placeholder="e.g. 8.50" />
+
+                        <span class="input-group-text">€</span>
+                    </div>
+
+                    <span asp-validation-for="StandardPrice"
+                          class="text-danger">
+                    </span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="VipPrice"
+                           class="form-label"></label>
+
+                    <div class="input-group">
+                        <input asp-for="VipPrice"
+                               type="number"
+                               class="form-control"
+                               step="0.01"
+                               min="0.01"
+                               max="1000"
+                               placeholder="e.g. 12.00" />
+
+                        <span class="input-group-text">€</span>
+                    </div>
+
+                    <span asp-validation-for="VipPrice"
+                          class="text-danger">
+                    </span>
+                </div>
+
+            </div>
+
+            <hr class="my-4" />
+
+            <div class="d-flex justify-content-end gap-2">
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    Cancel
+                </a>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-plus-lg me-1"></i>
+                    Add Screening
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const movieSelect = document.getElementById("movieSelect");
+        const startTimeInput = document.getElementById("startTimeInput");
+        const endTimePreview = document.getElementById("endTimePreview");
+
+        function updateEndTime() {
+            const selectedOption = movieSelect.selectedOptions[0];
+            const duration = selectedOption?.dataset.duration;
+            const startTime = startTimeInput.value;
+
+            if (!duration || !startTime) {
+                endTimePreview.value = "";
+                return;
+            }
+
+            const start = new Date(startTime);
+
+            if (isNaN(start.getTime())) {
+                endTimePreview.value = "";
+                return;
+            }
+
+            const end = new Date(
+                start.getTime() + Number(duration) * 60000
+            );
+
+            endTimePreview.value = end.toLocaleString("lv-LV", {
+                day: "2-digit",
+                month: "2-digit",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit"
+            });
+        }
+
+        movieSelect.addEventListener("change", updateEndTime);
+        startTimeInput.addEventListener("input", updateEndTime);
+    </script>
+}
