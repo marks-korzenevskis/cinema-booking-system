@@ -30,6 +30,8 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Account/AccessDenied";
 });
 
+builder.Services.AddHostedService<ScreeningStatusBackgroundService>();
+
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
