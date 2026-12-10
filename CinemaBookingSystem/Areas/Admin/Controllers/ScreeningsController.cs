@@ -408,6 +408,38 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var screening = await _context.Screenings
+                .Include(s => s.OrderItems)
+                .Include(s => s.SeatHolds)
+                .FirstOrDefaultAsync(s => s.Id == id);
+
+            if (screening == null)
+            {
+                return NotFound();
+            }
+
+            if (screening.OrderItems.Any() || screening.SeatHolds.Any())
+            {
+                TempData["ErrorMessage"] =
+                    "This screening cannot be deleted because it has associated orders or seat holds.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            _context.Screenings.Remove(screening);
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Screening deleted successfully.";
+
+            return RedirectToAction(nameof(Index));
+        }
+
         private async Task PopulateDropdownsAsync(
             ScreeningFormViewModel viewModel,
             int? currentMovieId = null,
