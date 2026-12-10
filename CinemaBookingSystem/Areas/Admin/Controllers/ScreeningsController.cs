@@ -185,6 +185,41 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+        [HttpGet]
+        public async Task<IActionResult> Details(int id)
+        {
+            var screening = await _context.Screenings
+                .AsNoTracking()
+                .Where(s => s.Id == id)
+                .Select(s => new ScreeningListItemViewModel
+                {
+                    Id = s.Id,
+                    MovieTitle = s.Movie.Title,
+                    CinemaHallName = s.CinemaHall.Name,
+                    StartTime = s.StartTime,
+                    EndTime = s.EndTime,
+                    StandardPrice = s.StandardPrice,
+                    VipPrice = s.VipPrice,
+                    IsActive = s.IsActive
+                })
+                .FirstOrDefaultAsync();
+
+            if (screening == null)
+            {
+                return NotFound();
+            }
+
+            var rigaTimeZone = GetRigaTimeZone();
+
+            screening.StartTime = ConvertUtcToRigaTime(
+                screening.StartTime, rigaTimeZone);
+
+            screening.EndTime = ConvertUtcToRigaTime(
+                screening.EndTime, rigaTimeZone);
+
+            return View(screening);
+        }
+
         private async Task PopulateDropdownsAsync(
             ScreeningFormViewModel viewModel)
         {
