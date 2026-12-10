@@ -175,11 +175,25 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
         {
             var movie = await _context.Movies
                 .Include(m => m.Genres)
+                .Include(m => m.Screenings
+                    .Where(s => s.IsActive && s.StartTime > DateTime.UtcNow))
+                .ThenInclude(s => s.CinemaHall)
                 .FirstOrDefaultAsync(m => m.Id == id);
 
             if (movie == null)
             {
                 return NotFound();
+            }
+
+            var rigaTimeZone = GetRigaTimeZone();
+
+            foreach (var screening in movie.Screenings)
+            {
+                screening.StartTime = ConvertUtcToRigaTime(
+                    screening.StartTime, rigaTimeZone);
+
+                screening.EndTime = ConvertUtcToRigaTime(
+                    screening.EndTime, rigaTimeZone);
             }
 
             return View(movie);
@@ -215,6 +229,26 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
                     Text = g.Name
                 })
                 .ToListAsync();
+        }
+        private static DateTime ConvertUtcToRigaTime(
+            DateTime utcTime,
+            TimeZoneInfo timeZone)
+        {
+            return TimeZoneInfo.ConvertTimeFromUtc(
+                DateTime.SpecifyKind(utcTime, DateTimeKind.Utc),
+                timeZone);
+        }
+
+        private static TimeZoneInfo GetRigaTimeZone()
+        {
+            try
+            {
+                return TimeZoneInfo.FindSystemTimeZoneById("Europe/Riga");
+            }
+            catch (TimeZoneNotFoundException)
+            {
+                return TimeZoneInfo.FindSystemTimeZoneById("FLE Standard Time");
+            }
         }
     }
 }

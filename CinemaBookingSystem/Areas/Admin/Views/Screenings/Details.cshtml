@@ -6,6 +6,7 @@
 
 <div class="container-fluid">
 
+    <!-- Page Header -->
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
         <div>
             <h2 class="fw-bold mb-1">Screening Details</h2>
@@ -29,74 +30,164 @@
         </div>
     </div>
 
-    <div class="cinema-surface rounded-3 shadow-sm p-4">
+    <!-- Screening Overview -->
+    <div class="cinema-surface rounded-3 shadow-sm p-4 mb-4">
 
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h5 class="fw-bold mb-0">
-                Screening #@Model.Id
-            </h5>
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+            <div>
+                <div class="text-muted small mb-1">
+                    SCREENING
+                </div>
+                <h4 class="fw-bold mb-0">
+                    #@Model.Id
+                </h4>
+            </div>
 
             @if (Model.IsActive)
             {
-                <span class="badge bg-success">Active</span>
+                <span class="badge bg-success fs-6">Active</span>
             }
             else
             {
-                <span class="badge bg-secondary">Inactive</span>
+                <span class="badge bg-secondary fs-6">Inactive</span>
             }
         </div>
 
         <div class="row g-4">
 
             <div class="col-md-6">
-                <label class="form-label text-muted">Movie</label>
-                <div class="fw-semibold">
-                    @Model.MovieTitle
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-3 cinema-card p-3">
+                        <i class="bi bi-film fs-4 text-primary"></i>
+                    </div>
+
+                    <div>
+                        <div class="text-muted small">Movie</div>
+                        <div class="fw-semibold fs-5">
+                            @Model.MovieTitle
+                        </div>
+                    </div>
                 </div>
             </div>
 
             <div class="col-md-6">
-                <label class="form-label text-muted">Cinema Hall</label>
-                <div class="fw-semibold">
-                    @Model.CinemaHallName
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-3 cinema-card p-3">
+                        <i class="bi bi-geo-alt fs-4 text-primary"></i>
+                    </div>
+
+                    <div>
+                        <div class="text-muted small">Cinema Hall</div>
+                        <div class="fw-semibold fs-5">
+                            @Model.CinemaHallName
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <div class="col-md-6">
-                <label class="form-label text-muted">Start Time</label>
-                <div class="fw-semibold">
-                    @Model.StartTime.ToString("dd.MM.yyyy HH:mm")
-                </div>
-            </div>
+        </div>
+    </div>
 
-            <div class="col-md-6">
-                <label class="form-label text-muted">End Time</label>
-                <div class="fw-semibold">
-                    @Model.EndTime.ToString("dd.MM.yyyy HH:mm")
-                </div>
-            </div>
+    <!-- Schedule and Pricing -->
+    <div class="row g-4">
 
-            <div class="col-md-6">
-                <label class="form-label text-muted">Duration</label>
-                <div class="fw-semibold">
-                    @((Model.EndTime - Model.StartTime).TotalMinutes) minutes
-                </div>
-            </div>
+        <!-- Schedule -->
+        <div class="col-12 col-lg-7">
+            <div class="cinema-surface rounded-3 shadow-sm p-4 h-100">
 
-            <div class="col-md-6">
-                <label class="form-label text-muted">Standard Price</label>
-                <div class="fw-semibold">
-                    @Model.StandardPrice.ToString("0.00") €
+                <div class="d-flex align-items-center gap-2 mb-4">
+                    <i class="bi bi-calendar-event fs-5 text-primary"></i>
+                    <h5 class="fw-bold mb-0">Schedule</h5>
                 </div>
-            </div>
 
-            <div class="col-md-6">
-                <label class="form-label text-muted">VIP Price</label>
-                <div class="fw-semibold">
-                    @Model.VipPrice.ToString("0.00") €
+                <div class="mb-4">
+                    <div class="text-muted small mb-1">
+                        Screening Date
+                    </div>
+                    <div class="fw-semibold fs-5">
+                        @Model.StartTime.ToString("dddd, dd MMMM yyyy")
+                    </div>
                 </div>
-            </div>
 
+                <div class="row g-3 mb-4">
+
+                    <div class="col-6">
+                        <div class="cinema-card rounded-3 p-3 h-100">
+                            <div class="text-muted small mb-2">
+                                Start Time
+                            </div>
+                            <div class="fw-bold fs-3">
+                                @Model.StartTime.ToString("HH:mm")
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-6">
+                        <div class="cinema-card rounded-3 p-3 h-100">
+                            <div class="text-muted small mb-2">
+                                End Time
+                            </div>
+                            <div class="fw-bold fs-3">
+                                @Model.EndTime.ToString("HH:mm")
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center border-top pt-3">
+                    <div class="text-muted">
+                        <i class="bi bi-clock me-2"></i>
+                        Duration
+                    </div>
+                    <div class="fw-semibold">
+                        @((int)(Model.EndTime - Model.StartTime).TotalMinutes) minutes
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Ticket Pricing -->
+        <div class="col-12 col-lg-5">
+            <div class="cinema-surface rounded-3 shadow-sm p-4 h-100">
+
+                <div class="d-flex align-items-center gap-2 mb-4">
+                    <i class="bi bi-ticket-perforated fs-5 text-primary"></i>
+                    <h5 class="fw-bold mb-0">Ticket Pricing</h5>
+                </div>
+
+                <div class="cinema-card rounded-3 p-3 mb-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-semibold">Standard Seat</div>
+                            <div class="text-muted small">
+                                Regular seating
+                            </div>
+                        </div>
+
+                        <div class="fw-bold fs-4">
+                            @Model.StandardPrice.ToString("0.00") €
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cinema-card rounded-3 p-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-semibold">VIP Seat</div>
+                            <div class="text-muted small">
+                                Premium seating
+                            </div>
+                        </div>
+
+                        <div class="fw-bold fs-4 text-primary">
+                            @Model.VipPrice.ToString("0.00") €
+                        </div>
+                    </div>
+                </div>
+
+            </div>
         </div>
 
     </div>

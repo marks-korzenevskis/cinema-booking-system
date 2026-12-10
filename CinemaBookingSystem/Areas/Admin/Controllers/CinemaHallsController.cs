@@ -123,7 +123,8 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
                         s.SeatType == SeatType.Standard),
                     VipSeats = h.Seats.Count(s =>
                         s.SeatType == SeatType.VIP),
-                    TotalScreenings = h.Screenings.Count(),
+                    TotalScreenings = h.Screenings.Count(s =>
+                        s.IsActive && s.StartTime > DateTime.UtcNow),
                     Seats = h.Seats
                         .OrderBy(s => s.RowNumber)
                         .ThenBy(s => s.SeatNumber)

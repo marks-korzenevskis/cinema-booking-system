@@ -440,6 +440,43 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ToggleStatus(int id)
+        {
+            var screening = await _context.Screenings.FirstOrDefaultAsync(s => s.Id == id);
+
+            if (screening == null)
+            {
+                return NotFound();
+            }
+
+            if (screening.IsActive)
+            {
+                screening.IsActive = false;
+            }
+            else
+            {
+                if (screening.StartTime <= DateTime.UtcNow)
+                {
+                    TempData["ErrorMessage"] =
+                        "A screening that has already started cannot be activated.";
+
+                    return RedirectToAction(nameof(Index));
+                }
+
+                screening.IsActive = true;
+            }
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = screening.IsActive
+                ? "Screening activated successfully."
+                : "Screening deactivated successfully.";
+
+            return RedirectToAction(nameof(Index));
+        }
+
         private async Task PopulateDropdownsAsync(
             ScreeningFormViewModel viewModel,
             int? currentMovieId = null,

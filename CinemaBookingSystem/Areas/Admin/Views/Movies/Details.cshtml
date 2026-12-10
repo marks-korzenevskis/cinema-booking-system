@@ -135,5 +135,85 @@
         </div>
 
     </div>
+    
+    <div class="cinema-surface rounded-3 shadow-sm p-4 mt-4">
+
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+            <div>
+                <h4 class="fw-bold mb-1">Upcoming Screenings</h4>
+                <p class="text-muted mb-0">
+                    Available screenings for this movie.
+                </p>
+            </div>
+
+            <span class="badge bg-primary">
+                @Model.Screenings.Count() screenings
+            </span>
+        </div>
+
+        @if (Model.Screenings.Any())
+        {
+            <div class="row g-3">
+                @foreach (var screening in Model.Screenings
+                    .OrderBy(s => s.StartTime))
+                {
+                    <div class="col-12 col-lg-6 col-xl-4">
+                        <div class="cinema-card rounded-3 p-3 h-100">
+
+                            <div class="mb-3">
+                                <div class="text-muted small mb-1">
+                                    @screening.StartTime.ToString("dddd, dd MMMM yyyy")
+                                </div>
+
+                                <h4 class="fw-bold mb-0">
+                                    @screening.StartTime.ToString("HH:mm")
+                                    –
+                                    @screening.EndTime.ToString("HH:mm")
+                                </h4>
+                            </div>
+
+                            <div class="d-flex align-items-center gap-2 mb-3">
+                                <i class="bi bi-geo-alt text-primary"></i>
+                                <span class="text-muted">
+                                    @screening.CinemaHall.Name
+                                </span>
+                            </div>
+
+                            <hr class="my-3" />
+
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted small">
+                                    Standard
+                                </span>
+                                <span class="fw-semibold">
+                                    @screening.StandardPrice.ToString("0.00") €
+                                </span>
+                            </div>
+
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted small">
+                                    VIP
+                                </span>
+                                <span class="fw-semibold">
+                                    @screening.VipPrice.ToString("0.00") €
+                                </span>
+                            </div>
+
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <i class="bi bi-calendar-x fs-1 text-muted"></i>
+                <p class="text-muted mt-3 mb-0">
+                    No upcoming screenings available for this movie.
+                </p>
+            </div>
+        }
+
+    </div>
 
 </div>
