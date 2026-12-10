@@ -219,13 +219,203 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
 
             return View(screening);
         }
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id)
+        {
+            var screening = await _context.Screenings
+                .AsNoTracking()
+                .FirstOrDefaultAsync(s => s.Id == id);
 
-        private async Task PopulateDropdownsAsync(
+            if (screening == null)
+            {
+                return NotFound();
+            }
+
+            var rigaTimeZone = GetRigaTimeZone();
+
+            var viewModel = new ScreeningFormViewModel
+            {
+                Id = screening.Id,
+                MovieId = screening.MovieId,
+                CinemaHallId = screening.CinemaHallId,
+                StartTime = ConvertUtcToRigaTime(
+                    screening.StartTime, rigaTimeZone),
+                StandardPrice = screening.StandardPrice,
+                VipPrice = screening.VipPrice
+            };
+
+            await PopulateDropdownsAsync(
+                viewModel,
+                screening.MovieId,
+                screening.CinemaHallId);
+
+            return View(viewModel);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(
+            int id,
             ScreeningFormViewModel viewModel)
+        {
+            if (id != viewModel.Id)
+            {
+                return BadRequest();
+            }
+
+            var screening = await _context.Screenings
+                .FirstOrDefaultAsync(s => s.Id == id);
+
+            if (screening == null)
+            {
+                return NotFound();
+            }
+
+            if (!ModelState.IsValid)
+            {
+                await PopulateDropdownsAsync(
+                    viewModel,
+                    screening.MovieId,
+                    screening.CinemaHallId);
+
+                return View(viewModel);
+            }
+
+            var movie = await _context.Movies
+                .FirstOrDefaultAsync(m =>
+                    m.Id == viewModel.MovieId &&
+                    (m.IsActive || m.Id == screening.MovieId));
+
+            if (movie == null)
+            {
+                ModelState.AddModelError(
+                    nameof(viewModel.MovieId),
+                    "Selected movie does not exist or is inactive.");
+            }
+
+            var hall = await _context.CinemaHalls
+                .FirstOrDefaultAsync(h =>
+                    h.Id == viewModel.CinemaHallId &&
+                    (h.IsActive || h.Id == screening.CinemaHallId));
+
+            if (hall == null)
+            {
+                ModelState.AddModelError(
+                    nameof(viewModel.CinemaHallId),
+                    "Selected cinema hall does not exist or is inactive.");
+            }
+
+            if (movie == null || hall == null)
+            {
+                await PopulateDropdownsAsync(
+                    viewModel,
+                    screening.MovieId,
+                    screening.CinemaHallId);
+
+                return View(viewModel);
+            }
+
+            var rigaTimeZone = GetRigaTimeZone();
+
+            var localStartTime = DateTime.SpecifyKind(
+                viewModel.StartTime,
+                DateTimeKind.Unspecified);
+
+            if (localStartTime == default)
+            {
+                ModelState.AddModelError(
+                    nameof(viewModel.StartTime),
+                    "Please select a valid start time.");
+            }
+            else if (rigaTimeZone.IsInvalidTime(localStartTime))
+            {
+                ModelState.AddModelError(
+                    nameof(viewModel.StartTime),
+                    "The selected time does not exist due to the daylight saving time change.");
+            }
+            else if (rigaTimeZone.IsAmbiguousTime(localStartTime))
+            {
+                ModelState.AddModelError(
+                    nameof(viewModel.StartTime),
+                    "The selected time is ambiguous due to the daylight saving time change.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                await PopulateDropdownsAsync(
+                    viewModel,
+                    screening.MovieId,
+                    screening.CinemaHallId);
+
+                return View(viewModel);
+            }
+
+            var startTimeUtc = TimeZoneInfo.ConvertTimeToUtc(
+                localStartTime,
+                rigaTimeZone);
+
+            if (startTimeUtc <= DateTime.UtcNow)
+            {
+                ModelState.AddModelError(
+                    nameof(viewModel.StartTime),
+                    "Screening start time must be in the future.");
+
+                await PopulateDropdownsAsync(
+                    viewModel,
+                    screening.MovieId,
+                    screening.CinemaHallId);
+
+                return View(viewModel);
+            }
+
+            var endTimeUtc = startTimeUtc.AddMinutes(
+                movie.DurationMinutes);
+
+            var bufferedEndTimeUtc = endTimeUtc.AddMinutes(15);
+
+            var hasConflict = await _context.Screenings
+                .AnyAsync(s =>
+                    s.Id != screening.Id &&
+                    s.CinemaHallId == hall.Id &&
+                    s.IsActive &&
+                    s.StartTime < bufferedEndTimeUtc &&
+                    s.EndTime.AddMinutes(15) > startTimeUtc);
+
+            if (hasConflict)
+            {
+                ModelState.AddModelError(
+                    nameof(viewModel.StartTime),
+                    "The selected cinema hall is already occupied during this time. There must be at least 15 minutes between screenings.");
+
+                await PopulateDropdownsAsync(
+                    viewModel,
+                    screening.MovieId,
+                    screening.CinemaHallId);
+
+                return View(viewModel);
+            }
+
+            screening.MovieId = movie.Id;
+            screening.CinemaHallId = hall.Id;
+            screening.StartTime = startTimeUtc;
+            screening.EndTime = endTimeUtc;
+            screening.StandardPrice = viewModel.StandardPrice;
+            screening.VipPrice = viewModel.VipPrice;
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Screening updated successfully.";
+
+            return RedirectToAction(nameof(Index));
+        }
+        private async Task PopulateDropdownsAsync(
+            ScreeningFormViewModel viewModel,
+            int? currentMovieId = null,
+            int? currentCinemaHallId = null)
         {
             viewModel.AvailableMovies = await _context.Movies
                 .AsNoTracking()
-                .Where(m => m.IsActive)
+                .Where(m => m.IsActive || m.Id == currentMovieId)
                 .OrderBy(m => m.Title)
                 .Select(m => new SelectListItem
                 {
@@ -236,7 +426,7 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
 
             viewModel.AvailableCinemaHalls = await _context.CinemaHalls
                 .AsNoTracking()
-                .Where(h => h.IsActive)
+                .Where(h => h.IsActive || h.Id == currentCinemaHallId)
                 .OrderBy(h => h.Name)
                 .Select(h => new SelectListItem
                 {
@@ -247,7 +437,7 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
 
             viewModel.MovieDurations = await _context.Movies
                 .AsNoTracking()
-                .Where(m => m.IsActive)
+                .Where(m => m.IsActive || m.Id == currentMovieId)
                 .ToDictionaryAsync(m => m.Id, m => m.DurationMinutes);
         }
         private static DateTime ConvertUtcToRigaTime(
