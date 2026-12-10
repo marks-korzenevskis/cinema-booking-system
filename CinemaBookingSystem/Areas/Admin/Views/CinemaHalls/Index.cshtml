@@ -1,0 +1,205 @@
+﻿@model IEnumerable<CinemaBookingSystem.ViewModels.Admin.CinemaHall.CinemaHallListItemViewModel>
+
+@{
+    ViewData["Title"] = "Cinema Halls";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Cinema Halls</h2>
+        <p class="text-muted mb-0">
+            Manage cinema halls and their capacity.
+        </p>
+    </div>
+
+    <a asp-area="Admin"
+       asp-controller="CinemaHalls"
+       asp-action="Create"
+       class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>
+        Add Cinema Hall
+    </a>
+</div>
+
+<div class="cinema-surface rounded-3 shadow-sm p-3">
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle cinema-table">
+
+            <thead>
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Hall Name</th>
+                    <th scope="col">Total Seats</th>
+                    <th scope="col">Standard</th>
+                    <th scope="col">VIP</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="text-end">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (Model.Any())
+                {
+                    @foreach (var hall in Model)
+                    {
+                        <tr>
+                            <td>@hall.Id</td>
+
+                            <td class="fw-semibold">
+                                @hall.Name
+                            </td>
+
+                            <td>@hall.TotalSeats</td>
+
+                            <td>@hall.StandardSeats</td>
+
+                            <td>@hall.VipSeats</td>
+
+                            <td>
+                                @if (hall.IsActive)
+                                {
+                                    <span class="badge bg-success">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Inactive</span>
+                                }
+                            </td>
+
+                            <td class="text-end">
+                                <a asp-area="Admin"
+                                   asp-controller="CinemaHalls"
+                                   asp-action="Details"
+                                   asp-route-id="@hall.Id"
+                                   class="btn btn-sm btn-outline-info"
+                                   title="Details">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+
+                                <a asp-area="Admin"
+                                   asp-controller="CinemaHalls"
+                                   asp-action="Edit"
+                                   asp-route-id="@hall.Id"
+                                   class="btn btn-sm btn-outline-primary"
+                                   title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-danger"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#deleteHallModal-@hall.Id">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+
+                                <form asp-area="Admin"
+                                      asp-controller="CinemaHalls"
+                                      asp-action="ToggleStatus"
+                                      method="post"
+                                      class="d-inline">
+                                    <input type="hidden" name="id" value="@hall.Id" />
+
+                                    @if (hall.IsActive)
+                                    {
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-warning"
+                                                title="Deactivate">
+                                            <i class="bi bi-toggle-on"></i>
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-success"
+                                                title="Activate">
+                                            <i class="bi bi-toggle-off"></i>
+                                        </button>
+                                    }
+                                </form>
+
+                                <a asp-area="Admin"
+                                   asp-controller="Seats"
+                                   asp-action="Manage"
+                                   asp-route-hallId="@hall.Id"
+                                   class="btn btn-sm btn-outline-success"
+                                   title="Manage Seats">
+                                    <i class="bi bi-grid-3x3-gap"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" class="text-center py-5">
+                            <i class="bi bi-building fs-1 text-muted"></i>
+                            <h6 class="mt-3">No cinema halls found</h6>
+                            <p class="text-muted small mb-0">
+                                Add your first cinema hall to get started.
+                            </p>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+
+        </table>
+
+        @foreach (var hall in Model)
+        {
+            <div class="modal fade"
+                 id="deleteHallModal-@hall.Id"
+                 tabindex="-1"
+                 aria-hidden="true">
+
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+
+                        <div class="modal-header">
+                            <h5 class="modal-title">Delete Cinema Hall</h5>
+
+                            <button type="button"
+                                    class="btn-close"
+                                    data-bs-dismiss="modal"
+                                    aria-label="Close">
+                            </button>
+                        </div>
+
+                        <div class="modal-body">
+                            Are you sure you want to delete
+                            <strong>@hall.Name</strong>?
+
+                            <p class="text-muted mb-0 mt-2">
+                                This action cannot be undone.
+                            </p>
+
+                            <p class="text-muted small mt-2 mb-0">
+                                A hall can only be deleted if it has no
+                                associated screenings or seats used in order history.
+                            </p>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button"
+                                    class="btn btn-outline-secondary"
+                                    data-bs-dismiss="modal">
+                                Cancel
+                            </button>
+
+                            <form asp-action="Delete" method="post">
+                                <input type="hidden" name="id" value="@hall.Id" />
+
+                                <button type="submit" class="btn btn-danger">
+                                    Delete
+                                </button>
+                            </form>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+</div>

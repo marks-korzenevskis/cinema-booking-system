@@ -272,7 +272,12 @@ namespace CinemaBookingSystem.Data.Migrations
 
                     b.HasIndex("OrderId");
 
-                    b.ToTable("Payments");
+                    b.ToTable("Payments", t =>
+                        {
+                            t.HasCheckConstraint("CK_Payments_PaymentMethod", "\"PaymentMethod\" IN (0, 1)");
+
+                            t.HasCheckConstraint("CK_Payments_Status", "\"Status\" IN (0, 1, 2)");
+                        });
                 });
 
             modelBuilder.Entity("CinemaBookingSystem.Models.Entities.Screening", b =>

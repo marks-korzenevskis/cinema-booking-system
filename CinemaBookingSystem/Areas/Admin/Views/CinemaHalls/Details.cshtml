@@ -1,0 +1,90 @@
+﻿@model CinemaBookingSystem.ViewModels.Admin.CinemaHall.CinemaHallDetailsViewModel
+
+@{
+    ViewData["Title"] = "Cinema Hall Details";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Cinema Hall Details</h2>
+        <p class="text-muted mb-0">
+            View cinema hall information and statistics.
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-area="Admin"
+           asp-controller="Seats"
+           asp-action="Manage"
+           asp-route-hallId="@Model.Id"
+           class="btn btn-outline-primary">
+            <i class="bi bi-grid-3x3-gap me-1"></i>
+            Manage Seats
+        </a>
+
+        <a asp-action="Edit"
+           asp-route-id="@Model.Id"
+           class="btn btn-primary">
+            <i class="bi bi-pencil me-1"></i>
+            Edit Hall
+        </a>
+
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Halls
+        </a>
+    </div>
+</div>
+
+<div class="cinema-surface rounded-3 shadow-sm p-4">
+    <div class="d-flex justify-content-between align-items-start mb-4">
+        <div>
+            <span class="text-muted small">Hall #@Model.Id</span>
+            <h3 class="fw-bold mb-0">@Model.Name</h3>
+        </div>
+
+        @if (Model.IsActive)
+        {
+            <span class="badge bg-success">Active</span>
+        }
+        else
+        {
+            <span class="badge bg-secondary">Inactive</span>
+        }
+    </div>
+
+    <hr class="border-secondary" />
+
+    <h5 class="fw-semibold mb-3">Seat Statistics</h5>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="cinema-card rounded-3 p-3 h-100">
+                <div class="text-muted small mb-1">Total Seats</div>
+                <h3 class="fw-bold mb-0">@Model.TotalSeats</h3>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="cinema-card rounded-3 p-3 h-100">
+                <div class="text-muted small mb-1">Standard Seats</div>
+                <h3 class="fw-bold mb-0">@Model.StandardSeats</h3>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="cinema-card rounded-3 p-3 h-100">
+                <div class="text-muted small mb-1">VIP Seats</div>
+                <h3 class="fw-bold mb-0">@Model.VipSeats</h3>
+            </div>
+        </div>
+    </div>
+
+    <h5 class="fw-semibold mb-3">Screening Information</h5>
+
+    <div class="cinema-card rounded-3 p-3 mb-4">
+        <div class="text-muted small mb-1">Upcoming Screenings</div>
+        <h3 class="fw-bold mb-0">@Model.TotalScreenings</h3>
+    </div>
+
+    <partial name="_SeatLayout" model="Model.Seats" />
+</div>

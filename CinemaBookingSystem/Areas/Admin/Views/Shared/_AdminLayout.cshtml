@@ -1,0 +1,221 @@
+﻿@using System.Security.Claims
+
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Cinema Admin</title>
+
+    <script type="importmap"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" />
+
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/CinemaBookingSystem.styles.css" asp-append-version="true" />
+</head>
+<body>
+
+    <div class="d-flex min-vh-100">
+
+        <!-- Sidebar -->
+        <aside class="offcanvas-lg offcanvas-start border-end navbar-dark bg-body-tertiary flex-shrink-0"
+               tabindex="-1"
+               id="adminSidebar"
+               aria-labelledby="adminSidebarLabel"
+               style="width: 260px;">
+
+            <div class="offcanvas-header border-bottom border-secondary">
+                <a asp-area="Admin"
+                   asp-controller="Dashboard"
+                   asp-action="Index"
+                   class="text-decoration-none text-white fs-5 fw-bold">
+                    <i class="bi bi-film me-2 text-primary"></i>
+                    Cinema Admin
+                </a>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="offcanvas"
+                        data-bs-target="#adminSidebar"
+                        aria-label="Close">
+                </button>
+            </div>
+
+            <div class="offcanvas-body d-flex flex-column p-3">
+
+                <div class="text-uppercase text-secondary small fw-bold mb-2">
+                    Overview
+                </div>
+
+                <a asp-area="Admin"
+                   asp-controller="Dashboard"
+                   asp-action="Index"
+                   class="nav-link text-white rounded px-3 py-2 mb-1">
+                    <i class="bi bi-grid me-2"></i>
+                    Dashboard
+                </a>
+
+                <hr class="border-secondary" />
+
+                <div class="text-uppercase text-secondary small fw-bold mb-2">
+                    Management
+                </div>
+
+                <a asp-area="Admin" asp-controller="Movies" asp-action="Index"
+                   class="nav-link text-white rounded px-3 py-2 mb-1">
+                    <i class="bi bi-camera-reels me-2"></i>
+                    Movies
+                </a>
+
+                <a asp-area="Admin" asp-controller="Genres" asp-action="Index"
+                   class="nav-link text-white rounded px-3 py-2 mb-1">
+                    <i class="bi bi-tags me-2"></i>
+                    Genres
+                </a>
+
+                <a asp-area="Admin" asp-controller="CinemaHalls" asp-action="Index"
+                   class="nav-link text-white rounded px-3 py-2 mb-1">
+                    <i class="bi bi-building me-2"></i>
+                    Cinema Halls
+                </a>
+
+                <a asp-area="Admin" asp-controller="Screenings" asp-action="Index"
+                   class="nav-link text-white rounded px-3 py-2 mb-1">
+                    <i class="bi bi-calendar-event me-2"></i>
+                    Screenings
+                </a>
+
+                <hr class="border-secondary" />
+
+                <div class="text-uppercase text-secondary small fw-bold mb-2">
+                    Operations
+                </div>
+
+                <a asp-area="Admin" asp-controller="Orders" asp-action="Index"
+                   class="nav-link text-white rounded px-3 py-2 mb-1">
+                    <i class="bi bi-receipt me-2"></i>
+                    Orders
+                </a>
+
+                <a asp-area="Admin" asp-controller="Payments" asp-action="Index"
+                   class="nav-link text-white rounded px-3 py-2 mb-1">
+                    <i class="bi bi-credit-card me-2"></i>
+                    Payments
+                </a>
+
+                <a asp-area="Admin" asp-controller="SeatHolds" asp-action="Index"
+                   class="nav-link text-white rounded px-3 py-2 mb-1">
+                    <i class="bi bi-lock me-2"></i>
+                    Seat Holds
+                </a>
+
+                <hr class="border-secondary" />
+
+                <div class="text-uppercase text-secondary small fw-bold mb-2">
+                    System
+                </div>
+
+                <a asp-area="Admin" asp-controller="Users" asp-action="Index"
+                   class="nav-link text-white rounded px-3 py-2 mb-1">
+                    <i class="bi bi-people me-2"></i>
+                    Users
+                </a>
+
+                <div class="mt-auto pt-3">
+                    <a asp-area=""
+                       asp-controller="Home"
+                       asp-action="Index"
+                       class="nav-link text-secondary rounded px-3 py-2">
+                        <i class="bi bi-arrow-left me-2"></i>
+                        Back to website
+                    </a>
+                </div>
+
+            </div>
+        </aside>
+
+        <!-- Main content -->
+        <div class="flex-grow-1 d-flex flex-column min-vh-100" style="min-width: 0;">
+
+            <!-- Top navbar -->
+            <header class="navbar border-bottom border-secondary px-3 py-3 navbar-dark bg-body-tertiary">
+
+                <div class="d-flex align-items-center gap-3">
+
+                    <button class="btn btn-outline-secondary d-lg-none"
+                            type="button"
+                            data-bs-toggle="offcanvas"
+                            data-bs-target="#adminSidebar"
+                            aria-controls="adminSidebar"
+                            aria-label="Open navigation">
+                        <i class="bi bi-list fs-5"></i>
+                    </button>
+
+                    <span class="fw-semibold">
+                        @ViewData["Title"]
+                    </span>
+
+                </div>
+
+                <div class="d-flex align-items-center gap-3">
+
+                    @{
+                        var firstName = User.FindFirstValue(ClaimTypes.GivenName);
+                        var lastName = User.FindFirstValue(ClaimTypes.Surname);
+                    }
+
+                    <span class="text-secondary me-2">
+                        Hello, @firstName @lastName
+                    </span>
+
+                    <form asp-area=""
+                          asp-controller="Account"
+                          asp-action="Logout"
+                          method="post">
+                        <button type="submit" class="btn btn-outline-primary btn">
+                            <i class="bi bi-box-arrow-right me-1"></i>
+                            Sign out
+                        </button>
+                    </form>
+
+                </div>
+            </header>
+
+            <!-- Page content -->
+            <main class="flex-grow-1 p-3 p-md-4">
+                @RenderBody()
+
+                <partial name="_Notifications" />
+            </main>
+
+            <footer class="border-top border-secondary text-secondary text-center py-3 small">
+                Cinema Experience Admin Panel
+            </footer>
+
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        document.querySelectorAll('.toast').forEach(toastElement => {
+            bootstrap.Toast.getOrCreateInstance(toastElement).show();
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>
