@@ -1,4 +1,5 @@
 ﻿using CinemaBookingSystem.Data;
+using CinemaBookingSystem.ViewModels.MovieCatalog;
 using CinemaBookingSystem.ViewModels.MoviesCatalog;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -184,6 +185,47 @@ namespace CinemaBookingSystem.Controllers
             };
 
             return View(viewModel);
+        }
+        public async Task<IActionResult> Details(int id)
+        {
+            var movie = await _context.Movies
+                .Where(m => m.Id == id && m.IsActive)
+                .Select(m => new MovieDetailsViewModel
+                {
+                    Id = m.Id,
+                    Title = m.Title,
+                    Description = m.Description,
+                    DurationMinutes = m.DurationMinutes,
+                    ReleaseDate = m.ReleaseDate,
+                    PosterUrl = m.PosterUrl,
+                    AgeRating = m.AgeRating,
+
+                    Genres = m.Genres
+                        .Select(g => g.Name)
+                        .ToList(),
+
+                    Screenings = m.Screenings
+                        .Where(s => s.IsActive && s.StartTime > DateTime.UtcNow)
+                        .OrderBy(s => s.StartTime)
+                        .Select(s => new MovieDetailsScreeningViewModel
+                        {
+                            Id = s.Id,
+                            StartTime = s.StartTime,
+                            EndTime = s.EndTime,
+                            CinemaHallName = s.CinemaHall.Name,
+                            StandardPrice = s.StandardPrice,
+                            VipPrice = s.VipPrice
+                        })
+                        .ToList()
+                })
+                .FirstOrDefaultAsync();
+
+            if (movie == null)
+            {
+                return NotFound();
+            }
+
+            return View(movie);
         }
     }
 }
