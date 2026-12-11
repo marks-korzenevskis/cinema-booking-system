@@ -20,7 +20,9 @@ namespace CinemaBookingSystem.Controllers
             List<string>? selectedAgeRatings,
             int? releaseYearFrom,
             int? releaseYearTo,
-            string screeningAvailability = "all")
+            string screeningAvailability = "all",
+            string sortBy = "title",
+            bool sortDescending = false)
         {
             var query = _context.Movies
                 .Where(m => m.IsActive);
@@ -72,6 +74,18 @@ namespace CinemaBookingSystem.Controllers
                     !m.Screenings.Any(s =>
                         s.IsActive && s.StartTime > DateTime.UtcNow));
             }
+
+            // Sorting
+            query = (sortBy, sortDescending) switch
+            {
+                ("title", false) => query.OrderBy(m => m.Title),
+                ("title", true) => query.OrderByDescending(m => m.Title),
+
+                ("releaseDate", false) => query.OrderBy(m => m.ReleaseDate),
+                ("releaseDate", true) => query.OrderByDescending(m => m.ReleaseDate),
+
+                _ => query.OrderBy(m => m.Title)
+            };
 
             var movies = await query
                 .Select(m => new MovieCatalogItemViewModel
@@ -144,6 +158,9 @@ namespace CinemaBookingSystem.Controllers
                 AvailableReleaseYears = availableReleaseYears,
 
                 ScreeningAvailability = screeningAvailability,
+
+                SortBy = sortBy,
+                SortDescending = sortDescending,
             };
 
             return View(viewModel);
