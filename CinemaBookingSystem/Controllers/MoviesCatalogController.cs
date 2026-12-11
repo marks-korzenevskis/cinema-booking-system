@@ -22,7 +22,8 @@ namespace CinemaBookingSystem.Controllers
             int? releaseYearTo,
             string screeningAvailability = "all",
             string sortBy = "title",
-            bool sortDescending = false)
+            bool sortDescending = false,
+            int page = 1)
         {
             var query = _context.Movies
                 .Where(m => m.IsActive);
@@ -78,16 +79,38 @@ namespace CinemaBookingSystem.Controllers
             // Sorting
             query = (sortBy, sortDescending) switch
             {
-                ("title", false) => query.OrderBy(m => m.Title),
-                ("title", true) => query.OrderByDescending(m => m.Title),
+                ("title", false) => query
+                    .OrderBy(m => m.Title)
+                    .ThenBy(m => m.Id),
 
-                ("releaseDate", false) => query.OrderBy(m => m.ReleaseDate),
-                ("releaseDate", true) => query.OrderByDescending(m => m.ReleaseDate),
+                ("title", true) => query
+                    .OrderByDescending(m => m.Title)
+                    .ThenBy(m => m.Id),
 
-                _ => query.OrderBy(m => m.Title)
+                ("releaseDate", false) => query
+                    .OrderBy(m => m.ReleaseDate)
+                    .ThenBy(m => m.Id),
+
+                ("releaseDate", true) => query
+                    .OrderByDescending(m => m.ReleaseDate)
+                    .ThenBy(m => m.Id),
+
+                _ => query.OrderBy(m => m.Title).ThenBy(m => m.Id)
             };
 
+            // Pagination
+            const int pageSize = 12;
+
+            var totalCount = await query.CountAsync();
+
+            var totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
+
+            // Ensure the requested page is within valid range
+            page = Math.Max(1, Math.Min(page, Math.Max(totalPages, 1)));
+
             var movies = await query
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
                 .Select(m => new MovieCatalogItemViewModel
                 {
                     Id = m.Id,
@@ -161,6 +184,11 @@ namespace CinemaBookingSystem.Controllers
 
                 SortBy = sortBy,
                 SortDescending = sortDescending,
+
+                Page = page,
+                PageSize = pageSize,
+                TotalCount = totalCount,
+                TotalPages = totalPages
             };
 
             return View(viewModel);
