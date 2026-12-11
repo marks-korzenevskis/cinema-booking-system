@@ -27,6 +27,8 @@ namespace CinemaBookingSystem.Controllers
             var query = _context.Movies
                 .Where(m => m.IsActive);
 
+            var totalCatalogMovies = await query.CountAsync();
+
             // Search by movie title
             if (!string.IsNullOrWhiteSpace(searchTerm))
             {
@@ -176,7 +178,9 @@ namespace CinemaBookingSystem.Controllers
                 Page = page,
                 PageSize = pageSize,
                 TotalCount = totalCount,
-                TotalPages = totalPages
+                TotalPages = totalPages,
+
+                TotalCatalogMovies = totalCatalogMovies,
             };
 
             return View(viewModel);

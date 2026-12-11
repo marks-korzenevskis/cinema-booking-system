@@ -16,399 +16,435 @@
           asp-controller="MoviesCatalog"
           asp-action="Index">
 
-        <!-- Top Bar: Search and Sorting -->
-        <div class="row g-3 align-items-end mb-4">
+    @if (Model.TotalCatalogMovies > 0)
+            {
+                <!-- Top Bar: Search and Sorting -->
+                <div class="row g-3 align-items-end mb-4">
 
-            <div class="col-lg-9">
-                <label for="searchTerm" class="form-label">
-                    Search
-                </label>
+                    <div class="col-lg-9">
+                        <label for="searchTerm" class="form-label">
+                            Search
+                        </label>
 
-                <div class="input-group">
-                    <input type="text"
-                           id="searchTerm"
-                           name="searchTerm"
-                           value="@Model.SearchTerm"
-                           class="form-control"
-                           placeholder="Search movies by title..." />
+                        <div class="input-group">
+                            <input type="text"
+                            id="searchTerm"
+                            name="searchTerm"
+                            value="@Model.SearchTerm"
+                            class="form-control"
+                            placeholder="Search movies by title..." />
 
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-search"></i>
-                        Search
-                    </button>
-                </div>
-            </div>
-            
-            <div class="col-lg-3">
-                <label for="sortOrder" class="form-label">
-                    Sort By
-                </label>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-search"></i>
+                                Search
+                            </button>
+                        </div>
+                    </div>
 
-                <select id="sortOrder"
+                    <div class="col-lg-3">
+                        <label for="sortOrder" class="form-label">
+                            Sort By
+                        </label>
+
+                        <select id="sortOrder"
                         name="sortOrder"
                         class="form-select"
                         onchange="this.form.submit()">
 
-                    <option value="title_asc"
+                            <option value="title_asc"
                             selected="@(Model.SortOrder == "title_asc")">
-                        Title (A–Z)
-                    </option>
+                                Title (A–Z)
+                            </option>
 
-                    <option value="title_desc"
+                            <option value="title_desc"
                             selected="@(Model.SortOrder == "title_desc")">
-                        Title (Z–A)
-                    </option>
+                                Title (Z–A)
+                            </option>
 
-                    <option value="release_asc"
+                            <option value="release_asc"
                             selected="@(Model.SortOrder == "release_asc")">
-                        Release Date (Oldest first)
-                    </option>
+                                Release Date (Oldest first)
+                            </option>
 
-                    <option value="release_desc"
+                            <option value="release_desc"
                             selected="@(Model.SortOrder == "release_desc")">
-                        Release Date (Newest first)
-                    </option>
+                                Release Date (Newest first)
+                            </option>
 
-                </select>
-            </div>
+                        </select>
+                    </div>
 
-            <!-- Mobile Filter Button -->
-            <div class="d-lg-none mb-3">
-                <button class="btn btn-primary"
+                    <!-- Mobile Filter Button -->
+                    <div class="d-lg-none mb-3">
+                        <button class="btn btn-primary"
                         type="button"
                         data-bs-toggle="offcanvas"
                         data-bs-target="#catalogFilters"
                         aria-controls="catalogFilters">
-                    <i class="bi bi-sliders me-2"></i>
-                    Filters
-                </button>
-            </div>
-
-        </div>
-
-        <!-- Catalog Layout -->
-        <div class="row g-4">
-
-            <aside class="col-lg-3">
-
-                <div class="offcanvas-lg offcanvas-start bg-body-tertiary rounded p-3 border"
-                     tabindex="-1"
-                     id="catalogFilters"
-                     aria-labelledby="catalogFiltersLabel">
-
-                    <div class="d-flex justify-content-between align-items-center mb-4">
-                        <h4 class="mb-0" id="catalogFiltersLabel">
+                            <i class="bi bi-sliders me-2"></i>
                             Filters
-                        </h4>
-
-                        <button type="button"
-                                class="btn-close d-lg-none"
-                                data-bs-dismiss="offcanvas"
-                                data-bs-target="#catalogFilters"
-                                aria-label="Close">
                         </button>
-                    </div>
-
-                    <div class="offcanvas-body d-flex flex-column p-0 w-100"">
-
-                         <!-- Genre Filters -->
-                        <div class="mb-4">
-                            <h5 class="mb-3">Genres</h5>
-
-                            <div class="d-flex flex-column gap-2 overflow-y-auto pe-2"
-                            style="max-height: 200px;">
-                                @foreach (var genre in Model.GenreOptions)
-                                {
-                                    <div class="form-check">
-                                        <input class="form-check-input"
-                                               type="checkbox"
-                                               name="selectedGenreIds"
-                                               value="@genre.Value"
-                                               id="genre_@genre.Value"
-                                               checked="@genre.Selected" />
-
-                                        <label class="form-check-label"
-                                               for="genre_@genre.Value">
-                                            @genre.Text
-                                        </label>
-                                    </div>
-                                }
-                            </div>
-                        </div>
-
-                        <hr />
-
-                        <!-- Age Rating Filters -->
-                        <div class="mb-4">
-                            <h5 class="mb-3">Age Rating</h5>
-
-                            <div class="d-flex flex-column gap-2 overflow-y-auto pe-2"
-                            style="max-height: 200px;">
-                                @foreach (var ageRating in Model.AgeRatingOptions)
-                                {
-                                    <div class="form-check">
-                                        <input class="form-check-input"
-                                               type="checkbox"
-                                               name="selectedAgeRatings"
-                                               value="@ageRating.Value"
-                                               id="ageRating_@ageRating.Value"
-                                               checked="@ageRating.Selected" />
-
-                                        <label class="form-check-label"
-                                               for="ageRating_@ageRating.Value">
-                                            @ageRating.Text
-                                        </label>
-                                    </div>
-                                }
-                            </div>
-                        </div>
-
-                        <hr />
-                    
-                        @{
-                            var releaseYears = Model.AvailableReleaseYears
-                                .Select(y => int.Parse(y.Value!))
-                                .ToList();
-
-                            var minReleaseYear = releaseYears.Min();
-                            var maxReleaseYear = releaseYears.Max();
-
-                            var selectedFrom = Model.ReleaseYearFrom ?? minReleaseYear;
-                            var selectedTo = Model.ReleaseYearTo ?? maxReleaseYear;
-                        }
-
-                        <!-- Release Year Filter -->
-                        <div class="mb-4">
-                            <h5 class="mb-3">Release Year</h5>
-
-                            <div class="d-flex justify-content-between mb-2">
-                                <span class="text-muted small">From</span>
-                                <strong id="releaseYearFromLabel">@selectedFrom</strong>
-                            </div>
-
-                            <div class="d-flex justify-content-between mb-2">
-                                <span class="text-muted small">To</span>
-                                <strong id="releaseYearToLabel">@selectedTo</strong>
-                            </div>
-
-                            <div class="release-year-range"
-                                 id="releaseYearRange"
-                                 style="--range-start: 0%; --range-end: 100%;">
-
-                                <input type="range"
-                                       id="releaseYearFrom"
-                                       name="releaseYearFrom"
-                                       min="@minReleaseYear"
-                                       max="@maxReleaseYear"
-                                       value="@selectedFrom"
-                                       class="release-year-input" />
-
-                                <input type="range"
-                                       id="releaseYearTo"
-                                       name="releaseYearTo"
-                                       min="@minReleaseYear"
-                                       max="@maxReleaseYear"
-                                       value="@selectedTo"
-                                       class="release-year-input" />
-                            </div>
-                        </div>
-
-                        <hr />
-
-                        <!-- Screening Availability Filter -->
-                        <div class="mb-4">
-                            <h5 class="mb-3">Screening Availability</h5>
-
-                            <select name="screeningAvailability"
-                                    class="form-select">
-                                <option value="all"
-                                        selected="@(Model.ScreeningAvailability == "all")">
-                                    All Movies
-                                </option>
-
-                                <option value="with"
-                                        selected="@(Model.ScreeningAvailability == "with")">
-                                    With Upcoming Screenings
-                                </option>
-
-                                <option value="without"
-                                        selected="@(Model.ScreeningAvailability == "without")">
-                                    Without Upcoming Screenings
-                                </option>
-                            </select>
-                        </div>
-
-                        <!-- Filter Actions -->
-                        <div class="d-grid gap-2">
-                            <button type="submit" class="btn btn-primary">
-                                Apply Filters
-                            </button>
-
-                            <a asp-controller="MoviesCatalog"
-                               asp-action="Index"
-                               asp-route-searchTerm="@Model.SearchTerm"
-                               asp-route-sortOrder="@Model.SortOrder"
-                               class="btn btn-outline-secondary">
-                                Clear Filters
-                            </a>
-                        </div>
-
                     </div>
 
                 </div>
 
-            </aside>
+                <!-- Catalog Layout -->
+                <div class="row g-4">
 
-            <!-- Right Side: Movie Results -->
-            <section class="col-lg-9">
+                    <aside class="col-lg-3">
 
-                @if (!Model.Movies.Any())
-                {
-                    <div class="cinema-surface p-4 rounded text-center">
-                        <h4>No movies found</h4>
-                        <p class="text-muted mb-0">
-                            There are currently no movies available in the catalog.
-                        </p>
-                    </div>
-                }
-                else
-                {
-                    <!-- Results Information -->
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <span class="text-muted">
-                            Showing @((Model.Page - 1) * Model.PageSize + 1)–@Math.Min(Model.Page * Model.PageSize, Model.TotalCount)
-                            of @Model.TotalCount movies
-                        </span>
+                        <div class="offcanvas-lg offcanvas-start bg-body-tertiary rounded p-3 border"
+                        tabindex="-1"
+                        id="catalogFilters"
+                        aria-labelledby="catalogFiltersLabel">
 
-                        <span class="text-muted">
-                            Page @Model.Page of @Model.TotalPages
-                        </span>
-                    </div>
-                   
-                    <!-- Movie Grid -->
-                    <div class="row g-4">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h4 class="mb-0" id="catalogFiltersLabel">
+                                    Filters
+                                </h4>
 
-                        @foreach (var movie in Model.Movies)
+                                <button type="button"
+                                class="btn-close d-lg-none"
+                                data-bs-dismiss="offcanvas"
+                                data-bs-target="#catalogFilters"
+                                aria-label="Close">
+                                </button>
+                            </div>
+
+                            <div class="offcanvas-body d-flex flex-column p-0 w-100"">
+
+                                <!-- Genre Filters -->
+                                <div class="mb-4">
+                                    <h5 class="mb-3">Genres</h5>
+
+                                    <div class="d-flex flex-column gap-2 overflow-y-auto pe-2"
+                                    style="max-height: 200px;">
+                                        @foreach (var genre in Model.GenreOptions)
+                                        {
+                                            <div class="form-check">
+                                                <input class="form-check-input"
+                                                type="checkbox"
+                                                name="selectedGenreIds"
+                                                value="@genre.Value"
+                                                id="genre_@genre.Value"
+                                                checked="@genre.Selected" />
+
+                                                <label class="form-check-label"
+                                                for="genre_@genre.Value">
+                                                    @genre.Text
+                                                </label>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+
+                                <hr />
+
+                                <!-- Age Rating Filters -->
+                                <div class="mb-4">
+                                    <h5 class="mb-3">Age Rating</h5>
+
+                                    <div class="d-flex flex-column gap-2 overflow-y-auto pe-2"
+                                    style="max-height: 200px;">
+                                        @foreach (var ageRating in Model.AgeRatingOptions)
+                                        {
+                                            <div class="form-check">
+                                                <input class="form-check-input"
+                                                type="checkbox"
+                                                name="selectedAgeRatings"
+                                                value="@ageRating.Value"
+                                                id="ageRating_@ageRating.Value"
+                                                checked="@ageRating.Selected" />
+
+                                                <label class="form-check-label"
+                                                for="ageRating_@ageRating.Value">
+                                                    @ageRating.Text
+                                                </label>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+
+                                <hr />
+
+                                @{
+                                    var releaseYears = Model.AvailableReleaseYears
+                                .Select(y => int.Parse(y.Value!))
+                                .ToList();
+
+                                    var minReleaseYear = releaseYears.DefaultIfEmpty(DateTime.Now.Year).Min();
+                                    var maxReleaseYear = releaseYears.DefaultIfEmpty(DateTime.Now.Year).Max();
+
+                                    var selectedFrom = Model.ReleaseYearFrom ?? minReleaseYear;
+                                    var selectedTo = Model.ReleaseYearTo ?? maxReleaseYear;
+                                }
+
+                                <!-- Release Year Filter -->
+                                <div class="mb-4">
+                                    <h5 class="mb-3">Release Year</h5>
+
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span class="text-muted small">From</span>
+                                        <strong id="releaseYearFromLabel">@selectedFrom</strong>
+                                    </div>
+
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span class="text-muted small">To</span>
+                                        <strong id="releaseYearToLabel">@selectedTo</strong>
+                                    </div>
+
+                                    <div class="release-year-range"
+                                    id="releaseYearRange"
+                                    style="--range-start: 0%; --range-end: 100%;">
+
+                                        <input type="range"
+                                        id="releaseYearFrom"
+                                        name="releaseYearFrom"
+                                        min="@minReleaseYear"
+                                        max="@maxReleaseYear"
+                                        value="@selectedFrom"
+                                        class="release-year-input" />
+
+                                        <input type="range"
+                                        id="releaseYearTo"
+                                        name="releaseYearTo"
+                                        min="@minReleaseYear"
+                                        max="@maxReleaseYear"
+                                        value="@selectedTo"
+                                        class="release-year-input" />
+                                    </div>
+                                </div>
+
+                                <hr />
+
+                                <!-- Screening Availability Filter -->
+                                <div class="mb-4">
+                                    <h5 class="mb-3">Screening Availability</h5>
+
+                                    <select name="screeningAvailability"
+                                    class="form-select">
+                                        <option value="all"
+                                        selected="@(Model.ScreeningAvailability == "all")">
+                                            All Movies
+                                        </option>
+
+                                        <option value="with"
+                                        selected="@(Model.ScreeningAvailability == "with")">
+                                            With Upcoming Screenings
+                                        </option>
+
+                                        <option value="without"
+                                        selected="@(Model.ScreeningAvailability == "without")">
+                                            Without Upcoming Screenings
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <!-- Filter Actions -->
+                                <div class="d-grid gap-2">
+                                    <button type="submit" class="btn btn-primary">
+                                        Apply Filters
+                                    </button>
+
+                                    <a asp-controller="MoviesCatalog"
+                                    asp-action="Index"
+                                    asp-route-sortOrder="@Model.SortOrder"
+                                    class="btn btn-outline-secondary">
+                                        Clear Filters
+                                    </a>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </aside>
+
+                    <!-- Right Side: Movie Results -->
+                    <section class="col-lg-9">
+
+                        @if (Model.TotalCatalogMovies == 0)
                         {
-                            <div class="col-6 col-md-4 col-lg-3">
+                            <div class="cinema-surface p-5 rounded-3 text-center">
+                                <i class="bi bi-film fs-1 text-muted"></i>
+
+                                <h5 class="mt-3 mb-2">No Movies Available</h5>
+
+                                <p class="text-muted mb-0">
+                                    There are currently no movies available in our catalog.
+                                    Please check back later.
+                                </p>
+                            </div>
+                        }
+                        else if (!Model.Movies.Any())
+                        {
+                            <div class="cinema-surface p-5 rounded-3 text-center">
+                                <i class="bi bi-search fs-1 text-muted"></i>
+
+                                <h5 class="mt-3 mb-2">No Movies Found</h5>
+
+                                <p class="text-muted mb-3">
+                                    No movies match your search criteria.
+                                    Try adjusting your search or filters.
+                                </p>
 
                                 <a asp-controller="MoviesCatalog"
-                                   asp-action="Details"
-                                   asp-route-id="@movie.Id"
-                                   class="movie-card-link">
+                                asp-action="Index"
+                                asp-route-sortOrder="@Model.SortOrder"
+                                class="btn btn-outline-secondary">
+                                    <i class="bi bi-arrow-counterclockwise me-1"></i>
+                                    Clear Filters
+                                </a>
+                            </div>
+                        }
+                        else
+                        {
+                            <!-- Results Information -->
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="text-muted">
+                                    Showing @((Model.Page - 1) * Model.PageSize + 1)–@Math.Min(Model.Page * Model.PageSize, Model.TotalCount)
+                                    of @Model.TotalCount movies
+                                </span>
 
-                                    <div class="cinema-card h-100 rounded-3 overflow-hidden">
+                                <span class="text-muted">
+                                    Page @Model.Page of @Model.TotalPages
+                                </span>
+                            </div>
 
-                                        <!-- Movie Poster -->
-                                        <div class="ratio bg-dark position-relative"
-                                             style="--bs-aspect-ratio: 150%;">
+                            <!-- Movie Grid -->
+                            <div class="row g-4">
 
-                                            @if (!string.IsNullOrWhiteSpace(movie.PosterUrl))
-                                            {
-                                                <img src="@movie.PosterUrl"
-                                                     alt="@movie.Title"
-                                                     class="w-100 h-100 object-fit-contain" />
-                                            }
-                                            else
-                                            {
-                                                <div class="d-flex align-items-center justify-content-center cinema-surface">
-                                                    <i class="bi bi-film fs-1 text-muted"></i>
-                                                </div>
-                                            }
+                                @foreach (var movie in Model.Movies)
+                                {
+                                    <div class="col-6 col-md-4 col-lg-3">
 
-                                            @if (movie.HasUpcomingScreenings)
-                                            {
-                                                <div class="position-absolute top-0 start-0 w-100 h-100
+                                        <a asp-controller="MoviesCatalog"
+                                        asp-action="Details"
+                                        asp-route-id="@movie.Id"
+                                        class="movie-card-link">
+
+                                            <div class="cinema-card h-100 rounded-3 overflow-hidden">
+
+                                                <!-- Movie Poster -->
+                                                <div class="ratio bg-dark position-relative"
+                                                style="--bs-aspect-ratio: 150%;">
+
+                                                    @if (!string.IsNullOrWhiteSpace(movie.PosterUrl))
+                                                        {
+                                                            <img src="@movie.PosterUrl"
+                                                            alt="@movie.Title"
+                                                            class="w-100 h-100 object-fit-contain" />
+                                                        }
+                                                        else
+                                                        {
+                                                            <div class="d-flex align-items-center justify-content-center cinema-surface">
+                                                                <i class="bi bi-film fs-1 text-muted"></i>
+                                                            </div>
+                                                        }
+
+                                                        @if (movie.HasUpcomingScreenings)
+                                                        {
+                                                            <div class="position-absolute top-0 start-0 w-100 h-100
                                                             d-flex justify-content-end align-items-start p-2
                                                             z-1">
 
-                                                    <span class="badge bg-success">
-                                                        Now Showing
-                                                    </span>
+                                                                <span class="badge bg-success">
+                                                                    Now Showing
+                                                                </span>
+
+                                                            </div>
+                                                        }
+
+                                                    </div>
+
+                                                    <!-- Movie Information -->
+                                                    <div class="p-3">
+
+                                                        <h5 class="mb-2">
+                                                            @movie.Title
+                                                        </h5>
+
+                                                        <div class="d-flex flex-wrap gap-2">
+                                                            <span class="badge bg-secondary">
+                                                                @movie.AgeRating
+                                                            </span>
+
+                                                            <span class="badge bg-secondary">
+                                                                @movie.ReleaseDate.Year
+                                                            </span>
+                                                        </div>
+
+                                                    </div>
 
                                                 </div>
-                                            }
+
+                                            </a>
 
                                         </div>
-
-                                        <!-- Movie Information -->
-                                        <div class="p-3">
-
-                                            <h5 class="mb-2">
-                                                @movie.Title
-                                            </h5>
-
-                                            <div class="d-flex flex-wrap gap-2">
-                                                <span class="badge bg-secondary">
-                                                    @movie.AgeRating
-                                                </span>
-
-                                                <span class="badge bg-secondary">
-                                                    @movie.ReleaseDate.Year
-                                                </span>
-                                            </div>
-
-                                        </div>
-
-                                    </div>
-
-                                </a>
-
+                                }
                             </div>
-                        }
-                    </div>
 
-                    <!-- Pagination -->
-                    @if (Model.TotalPages > 1)
-                    {
-                        <nav class="mt-4" aria-label="Movie catalog pagination">
-                            <ul class="pagination justify-content-center">
+                            <!-- Pagination -->
+                            @if (Model.TotalPages > 1)
+                            {
+                                <nav class="mt-4" aria-label="Movie catalog pagination">
+                                    <ul class="pagination justify-content-center">
 
-                                <!-- Previous -->
-                                <li class="page-item @(Model.Page == 1 ? "disabled" : "")">
-                                    <button type="submit"
+                                        <!-- Previous -->
+                                        <li class="page-item @(Model.Page == 1 ? "disabled" : "")">
+                                            <button type="submit"
                                             name="page"
                                             value="@(Model.Page - 1)"
                                             class="page-link"
                                             disabled="@(Model.Page == 1)">
-                                        Previous
-                                    </button>
-                                </li>
+                                                Previous
+                                            </button>
+                                        </li>
 
-                                <!-- Page Numbers -->
-                                @for (int i = 1; i <= Model.TotalPages; i++)
-                                {
-                                    <li class="page-item @(i == Model.Page ? "active" : "")">
-                                        <button type="submit"
+                                        <!-- Page Numbers -->
+                                        @for (int i = 1; i <= Model.TotalPages; i++)
+                                        {
+                                            <li class="page-item @(i == Model.Page ? "active" : "")">
+                                                <button type="submit"
                                                 name="page"
                                                 value="@i"
                                                 class="page-link">
-                                            @i
-                                        </button>
-                                    </li>
-                                }
+                                                    @i
+                                                </button>
+                                            </li>
+                                        }
 
-                                <!-- Next -->
-                                <li class="page-item @(Model.Page == Model.TotalPages ? "disabled" : "")">
-                                    <button type="submit"
+                                        <!-- Next -->
+                                        <li class="page-item @(Model.Page == Model.TotalPages ? "disabled" : "")">
+                                            <button type="submit"
                                             name="page"
                                             value="@(Model.Page + 1)"
                                             class="page-link"
                                             disabled="@(Model.Page == Model.TotalPages)">
-                                        Next
-                                    </button>
-                                </li>
+                                                Next
+                                            </button>
+                                        </li>
 
-                            </ul>
-                        </nav>
-                    }
-                }
+                                    </ul>
+                                </nav>
+                            }
+                        }
 
-            </section>
+                    </section>
+                </div>
+            }
+            else
+            {
+                <div class="cinema-surface p-5 rounded-3 text-center">
+                    <i class="bi bi-film fs-1 text-muted"></i>
 
+                    <h5 class="mt-3 mb-2">No Movies Available</h5>
 
-        </div>
-
-    </form>
-
+                    <p class="text-muted mb-0">
+                        There are currently no movies available in our catalog.
+                        Please check back later.
+                    </p>
+                </div>
+            }
+        </form>
 </div>

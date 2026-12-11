@@ -5,6 +5,7 @@ namespace CinemaBookingSystem.ViewModels.MoviesCatalog
 {
     public class MovieCatalogViewModel
     {
+        public int TotalCatalogMovies { get; set; }
         // Movies
         public List<MovieCatalogItemViewModel> Movies { get; set; } = new();
 
