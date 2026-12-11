@@ -1,0 +1,105 @@
+﻿@model CinemaBookingSystem.ViewModels.MoviesCatalog.MovieCatalogViewModel
+
+@{
+    ViewData["Title"] = "Movie Catalog";
+}
+
+<div class="container py-4">
+    <div class="mb-4">
+        <h1 class="mb-2">Movie Catalog</h1>
+        <p class="text-muted">Explore our movie collection.</p>
+
+        <form method="get" asp-controller="MoviesCatalog" asp-action="Index">
+            <div class="input-group">
+                <input type="text"
+                       name="searchTerm"
+                       value="@Model.SearchTerm"
+                       class="form-control"
+                       placeholder="Search movies by title..." />
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-search"></i>
+                    Search
+                </button>
+            </div>
+        </form>
+    </div>
+
+    @if (!Model.Movies.Any())
+    {
+        <div class="cinema-surface p-4 rounded text-center">
+            <h4>No movies found</h4>
+            <p class="text-muted mb-0">
+                There are currently no movies available in the catalog.
+            </p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+
+            @foreach (var movie in Model.Movies)
+            {
+                <div class="col-6 col-md-4 col-lg-3">
+                    <div class="cinema-card h-100 rounded-3 overflow-hidden">
+
+                        <!-- Movie Poster -->
+                        <div class="ratio bg-dark"
+                             style="--bs-aspect-ratio: 150%;">
+
+                            @if (!string.IsNullOrWhiteSpace(movie.PosterUrl))
+                            {
+                                <img src="@movie.PosterUrl"
+                                     alt="@movie.Title"
+                                     class="w-100 h-100 object-fit-contain" />
+                            }
+                            else
+                            {
+                                <div class="d-flex align-items-center justify-content-center"
+                                     style="color: #A6A1B2;">
+                                    <i class="bi bi-film fs-1"></i>
+                                </div>
+                            }
+
+                        </div>
+
+                        <!-- Movie Information -->
+                        <div class="p-3">
+                            <h5 class="mb-2">@movie.Title</h5>
+
+                            <div class="d-flex flex-wrap gap-2 mb-2">
+                                <span class="badge bg-secondary">
+                                    @movie.AgeRating
+                                </span>
+
+                                <span class="badge bg-secondary">
+                                    @movie.ReleaseDate.Year
+                                </span>
+                            </div>
+
+                            <p class="text-muted small mb-2">
+                                @string.Join(", ", movie.GenreNames)
+                            </p>
+
+                            @if (movie.HasUpcomingScreenings)
+                            {
+                                <span class="text-success small">
+                                    <i class="bi bi-check-circle"></i>
+                                    Upcoming screenings available
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">
+                                    No upcoming screenings
+                                </span>
+                            }
+                        </div>
+
+                    </div>
+                </div>
+            }
+
+        </div>
+    }
+</div>
