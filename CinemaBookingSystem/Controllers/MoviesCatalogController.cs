@@ -188,6 +188,9 @@ namespace CinemaBookingSystem.Controllers
         }
         public async Task<IActionResult> Details(int id)
         {
+            var rigaTimeZone = GetRigaTimeZone();
+            var now = DateTime.UtcNow;
+
             var movie = await _context.Movies
                 .Where(m => m.Id == id && m.IsActive)
                 .Select(m => new MovieDetailsViewModel
@@ -205,13 +208,15 @@ namespace CinemaBookingSystem.Controllers
                         .ToList(),
 
                     Screenings = m.Screenings
-                        .Where(s => s.IsActive && s.StartTime > DateTime.UtcNow)
+                        .Where(s => s.IsActive && s.StartTime > now)
                         .OrderBy(s => s.StartTime)
                         .Select(s => new MovieDetailsScreeningViewModel
                         {
                             Id = s.Id,
-                            StartTime = s.StartTime,
-                            EndTime = s.EndTime,
+                            StartTime = ConvertUtcToRigaTime(
+                                s.StartTime, rigaTimeZone),
+                            EndTime = ConvertUtcToRigaTime(
+                                s.EndTime, rigaTimeZone),
                             CinemaHallName = s.CinemaHall.Name,
                             StandardPrice = s.StandardPrice,
                             VipPrice = s.VipPrice
@@ -227,5 +232,26 @@ namespace CinemaBookingSystem.Controllers
 
             return View(movie);
         }
+
+        private static DateTime ConvertUtcToRigaTime(
+            DateTime utcTime, TimeZoneInfo timeZone)
+        {
+            return TimeZoneInfo.ConvertTimeFromUtc(
+                DateTime.SpecifyKind(utcTime, DateTimeKind.Utc),
+                timeZone);
+        }
+
+        private static TimeZoneInfo GetRigaTimeZone()
+        {
+            try
+            {
+                return TimeZoneInfo.FindSystemTimeZoneById("Europe/Riga");
+            }
+            catch (TimeZoneNotFoundException)
+            {
+                return TimeZoneInfo.FindSystemTimeZoneById("FLE Standard Time");
+            }
+        }
+
     }
 }
