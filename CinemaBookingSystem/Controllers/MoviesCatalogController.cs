@@ -19,7 +19,8 @@ namespace CinemaBookingSystem.Controllers
             List<int>? selectedGenreIds,
             List<string>? selectedAgeRatings,
             int? releaseYearFrom,
-            int? releaseYearTo)
+            int? releaseYearTo,
+            string screeningAvailability = "all")
         {
             var query = _context.Movies
                 .Where(m => m.IsActive);
@@ -56,6 +57,20 @@ namespace CinemaBookingSystem.Controllers
             {
                 query = query.Where(m =>
                     m.ReleaseDate.Year <= releaseYearTo.Value);
+            }
+
+            // Filter by screening availability
+            if (screeningAvailability == "with")
+            {
+                query = query.Where(m =>
+                    m.Screenings.Any(s =>
+                        s.IsActive && s.StartTime > DateTime.UtcNow));
+            }
+            else if (screeningAvailability == "without")
+            {
+                query = query.Where(m =>
+                    !m.Screenings.Any(s =>
+                        s.IsActive && s.StartTime > DateTime.UtcNow));
             }
 
             var movies = await query
@@ -126,7 +141,9 @@ namespace CinemaBookingSystem.Controllers
 
                 ReleaseYearFrom = releaseYearFrom,
                 ReleaseYearTo = releaseYearTo,
-                AvailableReleaseYears = availableReleaseYears
+                AvailableReleaseYears = availableReleaseYears,
+
+                ScreeningAvailability = screeningAvailability,
             };
 
             return View(viewModel);

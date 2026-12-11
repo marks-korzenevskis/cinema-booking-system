@@ -129,6 +129,28 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Screening Availability Filter -->
+            <div class="cinema-surface p-3 rounded mb-4">
+                <h5 class="mb-3">Screening Availability</h5>
+
+                <select name="screeningAvailability" class="form-select">
+                    <option value="all"
+                            selected="@(Model.ScreeningAvailability == "all")">
+                        All Movies
+                    </option>
+
+                    <option value="with"
+                            selected="@(Model.ScreeningAvailability == "with")">
+                        With Upcoming Screenings
+                    </option>
+
+                    <option value="without"
+                            selected="@(Model.ScreeningAvailability == "without")">
+                        Without Upcoming Screenings
+                    </option>
+                </select>
+            </div>
         </form>
 
     </div>
