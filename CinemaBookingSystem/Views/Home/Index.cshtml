@@ -1,4 +1,5 @@
-﻿@{
+﻿@model CinemaBookingSystem.ViewModels.Home.HomeViewModel
+@{
     ViewData["Title"] = "Home";
 }
 
@@ -30,6 +31,8 @@
             </div>
 
         </div>
+   </div>
+</section>
         
         <section class="py-5">
 
@@ -47,91 +50,62 @@
                 </a>
 
             </div>
+            
+            @if (Model.FeaturedMovies.Any())
+            {
+                <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
 
-            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
-
+                    @foreach (var movie in Model.FeaturedMovies)
+                {
                 <div class="col">
                     <div class="card cinema-card h-100 overflow-hidden">
 
                         <div class="movie-poster d-flex align-items-center justify-content-center">
-                            <span>POSTER</span>
+                            @if (!string.IsNullOrEmpty(movie.PosterUrl))
+                            {
+                                <img src="@movie.PosterUrl"
+                                     alt="@movie.Title"
+                                     class="w-100 h-100 object-fit-cover" />
+                            }
+                            else
+                            {
+                                <span>POSTER</span>
+                            }
                         </div>
 
                         <div class="card-body d-flex flex-column">
 
                             <h5 class="card-title fw-semibold">
-                                Dune: Part Two
+                                @movie.Title
                             </h5>
 
                             <p class="card-text text-secondary mb-3">
-                                Sci-Fi · Adventure
+                                @string.Join(" · ", movie.GenreNames)
                             </p>
 
                             <div class="mt-auto">
-                                <span class="badge text-bg-success">
-                                    Now Showing
-                                </span>
+                                @if (movie.HasUpcomingScreenings)
+                                {
+                                    <span class="badge text-bg-success">
+                                        Now Showing
+                                    </span>
+                                }
                             </div>
 
                         </div>
                     </div>
                 </div>
+                }
 
-                <div class="col">
-                    <div class="card cinema-card h-100 overflow-hidden">
-
-                        <div class="movie-poster d-flex align-items-center justify-content-center">
-                            <span>POSTER</span>
-                        </div>
-
-                        <div class="card-body d-flex flex-column">
-
-                            <h5 class="card-title fw-semibold">
-                                The Batman
-                            </h5>
-
-                            <p class="card-text text-secondary mb-3">
-                                Action · Crime
-                            </p>
-
-                            <div class="mt-auto">
-                                <span class="badge text-bg-success">
-                                    Now Showing
-                                </span>
-                            </div>
-
-                        </div>
-                    </div>
                 </div>
-
-                <div class="col">
-                    <div class="card cinema-card h-100 overflow-hidden">
-
-                        <div class="movie-poster d-flex align-items-center justify-content-center">
-                            <span>POSTER</span>
-                        </div>
-
-                        <div class="card-body d-flex flex-column">
-
-                            <h5 class="card-title fw-semibold">
-                                Interstellar
-                            </h5>
-
-                            <p class="card-text text-secondary mb-3">
-                                Sci-Fi · Drama
-                            </p>
-
-                            <div class="mt-auto">
-                                <span class="badge text-bg-success">
-                                    Now Showing
-                                </span>
-                            </div>
-
-                        </div>
-                    </div>
+            }
+            else
+            {
+                <div class="alert alert-secondary" role="alert">
+                    No movies are currently available.
                 </div>
+            }
 
-            </div>
 
         </section>
 
@@ -153,105 +127,61 @@
 
             </div>
 
+            @if (Model.UpcomingScreenings.Any())
+            {
             <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
 
-                <!-- Movie 1 -->
-                <div class="col">
-                    <div class="card cinema-card h-100 overflow-hidden">
+                @foreach (var screening in Model.UpcomingScreenings)
+                {
+                    <div class="col">
+                        <div class="card cinema-card h-100 overflow-hidden">
 
-                        <div class="movie-poster d-flex align-items-center justify-content-center">
-                            <span>POSTER</span>
-                        </div>
-
-                        <div class="card-body d-flex flex-column">
-
-                            <h5 class="card-title fw-semibold">
-                                Interstellar
-                            </h5>
-
-                            <p class="card-text text-secondary mb-2">
-                                December 12, 2026 · 18:30
-                            </p>
-
-                            <p class="card-text text-secondary mb-3">
-                                Hall 1 · €8.50
-                            </p>
-
-                            <div class="mt-auto">
-                                <a href="#" class="btn btn-primary w-100">
-                                    Book Tickets
-                                </a>
+                            <div class="movie-poster d-flex align-items-center justify-content-center">
+                                @if (!string.IsNullOrEmpty(screening.PosterUrl))
+                                {
+                                    <img src="@screening.PosterUrl"
+                                         alt="@screening.MovieTitle"
+                                         class="w-100 h-100 object-fit-cover" />
+                                }
+                                else
+                                {
+                                    <span>POSTER</span>
+                                }
                             </div>
 
-                        </div>
-                    </div>
-                </div>
+                            <div class="card-body d-flex flex-column">
 
-                <!-- Movie 2 -->
-                <div class="col">
-                    <div class="card cinema-card h-100 overflow-hidden">
+                                <h5 class="card-title fw-semibold">
+                                    @screening.MovieTitle
+                                </h5>
 
-                        <div class="movie-poster d-flex align-items-center justify-content-center">
-                            <span>POSTER</span>
-                        </div>
+                                <p class="card-text text-secondary mb-2">
+                                    @screening.StartTime.ToString("MMMM dd, yyyy · HH:mm")
+                                </p>
 
-                        <div class="card-body d-flex flex-column">
+                                <p class="card-text text-secondary mb-3">
+                                    @screening.CinemaHallName · @screening.StandardPrice.ToString("C")
+                                </p>
 
-                            <h5 class="card-title fw-semibold">
-                                Interstellar
-                            </h5>
+                                <div class="mt-auto">
+                                    <a href="#" class="btn btn-primary w-100">
+                                        Book Tickets
+                                    </a>
+                                </div>
 
-                            <p class="card-text text-secondary mb-2">
-                                December 12, 2026 · 18:30
-                            </p>
-
-                            <p class="card-text text-secondary mb-3">
-                                Hall 1 · €8.50
-                            </p>
-
-                            <div class="mt-auto">
-                                <a href="#" class="btn btn-primary w-100">
-                                    Book Tickets
-                                </a>
                             </div>
-
                         </div>
                     </div>
-                </div>
-
-                <!-- Movie 3 -->
-                <div class="col">
-                    <div class="card cinema-card h-100 overflow-hidden">
-
-                        <div class="movie-poster d-flex align-items-center justify-content-center">
-                            <span>POSTER</span>
-                        </div>
-
-                        <div class="card-body d-flex flex-column">
-
-                            <h5 class="card-title fw-semibold">
-                                Interstellar
-                            </h5>
-
-                            <p class="card-text text-secondary mb-2">
-                                December 12, 2026 · 18:30
-                            </p>
-
-                            <p class="card-text text-secondary mb-3">
-                                Hall 1 · €8.50
-                            </p>
-
-                            <div class="mt-auto">
-                                <a href="#" class="btn btn-primary w-100">
-                                    Book Tickets
-                                </a>
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
+                }
 
             </div>
+        }
+        else
+        {
+            <div class="alert alert-secondary" role="alert">
+                No upcoming screenings are currently available.
+            </div>
+        }
 
         </section>
 
@@ -282,6 +212,3 @@
                 </div>
             </div>
         </section>
-
-    </div>
-</section>
