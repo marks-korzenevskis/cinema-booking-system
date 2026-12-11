@@ -19,7 +19,7 @@
         <!-- Top Bar: Search and Sorting -->
         <div class="row g-3 align-items-end mb-4">
 
-            <div class="col-lg-7">
+            <div class="col-lg-9">
                 <label for="searchTerm" class="form-label">
                     Search
                 </label>
@@ -38,51 +38,50 @@
                     </button>
                 </div>
             </div>
+            
+            <div class="col-lg-3">
+                <label for="sortOrder" class="form-label">
+                    Sort By
+                </label>
 
-            <div class="col-lg-5">
-                <div class="row g-2">
-                    <div class="col-7">
-                        <label for="sortBy" class="form-label">
-                            Sort By
-                        </label>
+                <select id="sortOrder"
+                        name="sortOrder"
+                        class="form-select"
+                        onchange="this.form.submit()">
 
-                        <select id="sortBy"
-                                name="sortBy"
-                                class="form-select"
-                                onchange="this.form.submit()">
-                            <option value="title"
-                                    selected="@(Model.SortBy == "title")">
-                                Title
-                            </option>
+                    <option value="title_asc"
+                            selected="@(Model.SortOrder == "title_asc")">
+                        Title (A–Z)
+                    </option>
 
-                            <option value="releaseDate"
-                                    selected="@(Model.SortBy == "releaseDate")">
-                                Release Date
-                            </option>
-                        </select>
-                    </div>
+                    <option value="title_desc"
+                            selected="@(Model.SortOrder == "title_desc")">
+                        Title (Z–A)
+                    </option>
 
-                    <div class="col-5">
-                        <label for="sortDescending" class="form-label">
-                            Order
-                        </label>
+                    <option value="release_asc"
+                            selected="@(Model.SortOrder == "release_asc")">
+                        Release Date (Oldest first)
+                    </option>
 
-                        <select id="sortDescending"
-                                name="sortDescending"
-                                class="form-select"
-                                onchange="this.form.submit()">
-                            <option value="false"
-                                    selected="@(!Model.SortDescending)">
-                                Ascending
-                            </option>
+                    <option value="release_desc"
+                            selected="@(Model.SortOrder == "release_desc")">
+                        Release Date (Newest first)
+                    </option>
 
-                            <option value="true"
-                                    selected="@Model.SortDescending">
-                                Descending
-                            </option>
-                        </select>
-                    </div>
-                </div>
+                </select>
+            </div>
+
+            <!-- Mobile Filter Button -->
+            <div class="d-lg-none mb-3">
+                <button class="btn btn-primary"
+                        type="button"
+                        data-bs-toggle="offcanvas"
+                        data-bs-target="#catalogFilters"
+                        aria-controls="catalogFilters">
+                    <i class="bi bi-sliders me-2"></i>
+                    Filters
+                </button>
             </div>
 
         </div>
@@ -90,149 +89,170 @@
         <!-- Catalog Layout -->
         <div class="row g-4">
 
-            <!-- Left Sidebar: Filters -->
             <aside class="col-lg-3">
 
-                <div class="cinema-surface rounded p-3">
+                <div class="offcanvas-lg offcanvas-start bg-body-tertiary rounded p-3 border"
+                     tabindex="-1"
+                     id="catalogFilters"
+                     aria-labelledby="catalogFiltersLabel">
 
-                    <h4 class="mb-4">Filters</h4>
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h4 class="mb-0" id="catalogFiltersLabel">
+                            Filters
+                        </h4>
 
-                    <!-- Genre Filters -->
-                    <div class="mb-4">
-                        <h5 class="mb-3">Genres</h5>
-
-                        <div class="d-flex flex-column gap-2">
-                            @foreach (var genre in Model.GenreOptions)
-                            {
-                                <div class="form-check">
-                                    <input class="form-check-input"
-                                           type="checkbox"
-                                           name="selectedGenreIds"
-                                           value="@genre.Value"
-                                           id="genre_@genre.Value"
-                                           checked="@genre.Selected" />
-
-                                    <label class="form-check-label"
-                                           for="genre_@genre.Value">
-                                        @genre.Text
-                                    </label>
-                                </div>
-                            }
-                        </div>
-                    </div>
-
-                    <hr />
-
-                    <!-- Age Rating Filters -->
-                    <div class="mb-4">
-                        <h5 class="mb-3">Age Rating</h5>
-
-                        <div class="d-flex flex-column gap-2">
-                            @foreach (var ageRating in Model.AgeRatingOptions)
-                            {
-                                <div class="form-check">
-                                    <input class="form-check-input"
-                                           type="checkbox"
-                                           name="selectedAgeRatings"
-                                           value="@ageRating.Value"
-                                           id="ageRating_@ageRating.Value"
-                                           checked="@ageRating.Selected" />
-
-                                    <label class="form-check-label"
-                                           for="ageRating_@ageRating.Value">
-                                        @ageRating.Text
-                                    </label>
-                                </div>
-                            }
-                        </div>
-                    </div>
-
-                    <hr />
-
-                    <!-- Release Year Filter -->
-                    <div class="mb-4">
-                        <h5 class="mb-3">Release Year</h5>
-
-                        <div class="mb-3">
-                            <label for="releaseYearFrom" class="form-label">
-                                From
-                            </label>
-
-                            <select id="releaseYearFrom"
-                                    name="releaseYearFrom"
-                                    class="form-select">
-                                <option value="">Any year</option>
-
-                                @foreach (var year in Model.AvailableReleaseYears)
-                                {
-                                    <option value="@year.Value"
-                                            selected="@(Model.ReleaseYearFrom?.ToString() == year.Value)">
-                                        @year.Text
-                                    </option>
-                                }
-                            </select>
-                        </div>
-
-                        <div>
-                            <label for="releaseYearTo" class="form-label">
-                                To
-                            </label>
-
-                            <select id="releaseYearTo"
-                                    name="releaseYearTo"
-                                    class="form-select">
-                                <option value="">Any year</option>
-
-                                @foreach (var year in Model.AvailableReleaseYears)
-                                {
-                                    <option value="@year.Value"
-                                            selected="@(Model.ReleaseYearTo?.ToString() == year.Value)">
-                                        @year.Text
-                                    </option>
-                                }
-                            </select>
-                        </div>
-                    </div>
-
-                    <hr />
-
-                    <!-- Screening Availability Filter -->
-                    <div class="mb-4">
-                        <h5 class="mb-3">Screening Availability</h5>
-
-                        <select name="screeningAvailability"
-                                class="form-select">
-                            <option value="all"
-                                    selected="@(Model.ScreeningAvailability == "all")">
-                                All Movies
-                            </option>
-
-                            <option value="with"
-                                    selected="@(Model.ScreeningAvailability == "with")">
-                                With Upcoming Screenings
-                            </option>
-
-                            <option value="without"
-                                    selected="@(Model.ScreeningAvailability == "without")">
-                                Without Upcoming Screenings
-                            </option>
-                        </select>
-                    </div>
-
-                    <!-- Filter Actions -->
-                    <div class="d-grid gap-2">
-                        <button type="submit" class="btn btn-primary">
-                            Apply Filters
+                        <button type="button"
+                                class="btn-close d-lg-none"
+                                data-bs-dismiss="offcanvas"
+                                data-bs-target="#catalogFilters"
+                                aria-label="Close">
                         </button>
+                    </div>
 
-                        <a asp-controller="MoviesCatalog"
-                           asp-action="Index"
-                           asp-route-searchTerm="@Model.SearchTerm"
-                           asp-route-sortBy="@Model.SortBy"
-                           asp-route-sortDescending="@Model.SortDescending"
-                           class="btn btn-outline-secondary">
-                            Clear Filters
-                        </a>
+                    <div class="offcanvas-body d-flex flex-column p-0 w-100"">
+
+                         <!-- Genre Filters -->
+                        <div class="mb-4">
+                            <h5 class="mb-3">Genres</h5>
+
+                            <div class="d-flex flex-column gap-2 overflow-y-auto pe-2"
+                            style="max-height: 200px;">
+                                @foreach (var genre in Model.GenreOptions)
+                                {
+                                    <div class="form-check">
+                                        <input class="form-check-input"
+                                               type="checkbox"
+                                               name="selectedGenreIds"
+                                               value="@genre.Value"
+                                               id="genre_@genre.Value"
+                                               checked="@genre.Selected" />
+
+                                        <label class="form-check-label"
+                                               for="genre_@genre.Value">
+                                            @genre.Text
+                                        </label>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <hr />
+
+                        <!-- Age Rating Filters -->
+                        <div class="mb-4">
+                            <h5 class="mb-3">Age Rating</h5>
+
+                            <div class="d-flex flex-column gap-2 overflow-y-auto pe-2"
+                            style="max-height: 200px;">
+                                @foreach (var ageRating in Model.AgeRatingOptions)
+                                {
+                                    <div class="form-check">
+                                        <input class="form-check-input"
+                                               type="checkbox"
+                                               name="selectedAgeRatings"
+                                               value="@ageRating.Value"
+                                               id="ageRating_@ageRating.Value"
+                                               checked="@ageRating.Selected" />
+
+                                        <label class="form-check-label"
+                                               for="ageRating_@ageRating.Value">
+                                            @ageRating.Text
+                                        </label>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <hr />
+                    
+                        @{
+                            var releaseYears = Model.AvailableReleaseYears
+                                .Select(y => int.Parse(y.Value!))
+                                .ToList();
+
+                            var minReleaseYear = releaseYears.Min();
+                            var maxReleaseYear = releaseYears.Max();
+
+                            var selectedFrom = Model.ReleaseYearFrom ?? minReleaseYear;
+                            var selectedTo = Model.ReleaseYearTo ?? maxReleaseYear;
+                        }
+
+                        <!-- Release Year Filter -->
+                        <div class="mb-4">
+                            <h5 class="mb-3">Release Year</h5>
+
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted small">From</span>
+                                <strong id="releaseYearFromLabel">@selectedFrom</strong>
+                            </div>
+
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted small">To</span>
+                                <strong id="releaseYearToLabel">@selectedTo</strong>
+                            </div>
+
+                            <div class="release-year-range"
+                                 id="releaseYearRange"
+                                 style="--range-start: 0%; --range-end: 100%;">
+
+                                <input type="range"
+                                       id="releaseYearFrom"
+                                       name="releaseYearFrom"
+                                       min="@minReleaseYear"
+                                       max="@maxReleaseYear"
+                                       value="@selectedFrom"
+                                       class="release-year-input" />
+
+                                <input type="range"
+                                       id="releaseYearTo"
+                                       name="releaseYearTo"
+                                       min="@minReleaseYear"
+                                       max="@maxReleaseYear"
+                                       value="@selectedTo"
+                                       class="release-year-input" />
+                            </div>
+                        </div>
+
+                        <hr />
+
+                        <!-- Screening Availability Filter -->
+                        <div class="mb-4">
+                            <h5 class="mb-3">Screening Availability</h5>
+
+                            <select name="screeningAvailability"
+                                    class="form-select">
+                                <option value="all"
+                                        selected="@(Model.ScreeningAvailability == "all")">
+                                    All Movies
+                                </option>
+
+                                <option value="with"
+                                        selected="@(Model.ScreeningAvailability == "with")">
+                                    With Upcoming Screenings
+                                </option>
+
+                                <option value="without"
+                                        selected="@(Model.ScreeningAvailability == "without")">
+                                    Without Upcoming Screenings
+                                </option>
+                            </select>
+                        </div>
+
+                        <!-- Filter Actions -->
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                Apply Filters
+                            </button>
+
+                            <a asp-controller="MoviesCatalog"
+                               asp-action="Index"
+                               asp-route-searchTerm="@Model.SearchTerm"
+                               asp-route-sortOrder="@Model.SortOrder"
+                               class="btn btn-outline-secondary">
+                                Clear Filters
+                            </a>
+                        </div>
+
                     </div>
 
                 </div>
@@ -264,72 +284,78 @@
                             Page @Model.Page of @Model.TotalPages
                         </span>
                     </div>
-
+                   
                     <!-- Movie Grid -->
                     <div class="row g-4">
 
                         @foreach (var movie in Model.Movies)
                         {
                             <div class="col-6 col-md-4 col-lg-3">
-                                <div class="cinema-card h-100 rounded-3 overflow-hidden">
 
-                                    <!-- Movie Poster -->
-                                    <div class="ratio bg-dark"
-                                         style="--bs-aspect-ratio: 150%;">
+                                <a asp-controller="MoviesCatalog"
+                                   asp-action="Details"
+                                   asp-route-id="@movie.Id"
+                                   class="movie-card-link">
 
-                                        @if (!string.IsNullOrWhiteSpace(movie.PosterUrl))
-                                        {
-                                            <img src="@movie.PosterUrl"
-                                                 alt="@movie.Title"
-                                                 class="w-100 h-100 object-fit-contain" />
-                                        }
-                                        else
-                                        {
-                                            <div class="d-flex align-items-center justify-content-center"
-                                                 style="color: #A6A1B2;">
-                                                <i class="bi bi-film fs-1"></i>
-                                            </div>
-                                        }
+                                    <div class="cinema-card h-100 rounded-3 overflow-hidden">
 
-                                    </div>
+                                        <!-- Movie Poster -->
+                                        <div class="ratio bg-dark position-relative"
+                                             style="--bs-aspect-ratio: 150%;">
 
-                                    <!-- Movie Information -->
-                                    <div class="p-3">
-                                        <h5 class="mb-2">@movie.Title</h5>
+                                            @if (!string.IsNullOrWhiteSpace(movie.PosterUrl))
+                                            {
+                                                <img src="@movie.PosterUrl"
+                                                     alt="@movie.Title"
+                                                     class="w-100 h-100 object-fit-contain" />
+                                            }
+                                            else
+                                            {
+                                                <div class="d-flex align-items-center justify-content-center cinema-surface">
+                                                    <i class="bi bi-film fs-1 text-muted"></i>
+                                                </div>
+                                            }
 
-                                        <div class="d-flex flex-wrap gap-2 mb-2">
-                                            <span class="badge bg-secondary">
-                                                @movie.AgeRating
-                                            </span>
+                                            @if (movie.HasUpcomingScreenings)
+                                            {
+                                                <div class="position-absolute top-0 start-0 w-100 h-100
+                                                            d-flex justify-content-end align-items-start p-2
+                                                            z-1">
 
-                                            <span class="badge bg-secondary">
-                                                @movie.ReleaseDate.Year
-                                            </span>
+                                                    <span class="badge bg-success">
+                                                        Now Showing
+                                                    </span>
+
+                                                </div>
+                                            }
+
                                         </div>
 
-                                        <p class="text-muted small mb-2">
-                                            @string.Join(", ", movie.GenreNames)
-                                        </p>
+                                        <!-- Movie Information -->
+                                        <div class="p-3">
 
-                                        @if (movie.HasUpcomingScreenings)
-                                        {
-                                            <span class="text-success small">
-                                                <i class="bi bi-check-circle"></i>
-                                                Upcoming screenings available
-                                            </span>
-                                        }
-                                        else
-                                        {
-                                            <span class="text-muted small">
-                                                No upcoming screenings
-                                            </span>
-                                        }
+                                            <h5 class="mb-2">
+                                                @movie.Title
+                                            </h5>
+
+                                            <div class="d-flex flex-wrap gap-2">
+                                                <span class="badge bg-secondary">
+                                                    @movie.AgeRating
+                                                </span>
+
+                                                <span class="badge bg-secondary">
+                                                    @movie.ReleaseDate.Year
+                                                </span>
+                                            </div>
+
+                                        </div>
+
                                     </div>
 
-                                </div>
+                                </a>
+
                             </div>
                         }
-
                     </div>
 
                     <!-- Pagination -->

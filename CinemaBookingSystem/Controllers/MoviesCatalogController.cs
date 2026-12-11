@@ -21,8 +21,7 @@ namespace CinemaBookingSystem.Controllers
             int? releaseYearFrom,
             int? releaseYearTo,
             string screeningAvailability = "all",
-            string sortBy = "title",
-            bool sortDescending = false,
+            string sortOrder = "title_asc",
             int page = 1)
         {
             var query = _context.Movies
@@ -77,23 +76,13 @@ namespace CinemaBookingSystem.Controllers
             }
 
             // Sorting
-            query = (sortBy, sortDescending) switch
+            query = sortOrder switch
             {
-                ("title", false) => query
-                    .OrderBy(m => m.Title)
-                    .ThenBy(m => m.Id),
+                "title_asc" => query.OrderBy(m => m.Title).ThenBy(m => m.Id),
+                "title_desc" => query.OrderByDescending(m => m.Title).ThenBy(m => m.Id),
 
-                ("title", true) => query
-                    .OrderByDescending(m => m.Title)
-                    .ThenBy(m => m.Id),
-
-                ("releaseDate", false) => query
-                    .OrderBy(m => m.ReleaseDate)
-                    .ThenBy(m => m.Id),
-
-                ("releaseDate", true) => query
-                    .OrderByDescending(m => m.ReleaseDate)
-                    .ThenBy(m => m.Id),
+                "release_asc" => query.OrderBy(m => m.ReleaseDate).ThenBy(m => m.Id),
+                "release_desc" => query.OrderByDescending(m => m.ReleaseDate).ThenBy(m => m.Id),
 
                 _ => query.OrderBy(m => m.Title).ThenBy(m => m.Id)
             };
@@ -182,8 +171,7 @@ namespace CinemaBookingSystem.Controllers
 
                 ScreeningAvailability = screeningAvailability,
 
-                SortBy = sortBy,
-                SortDescending = sortDescending,
+                SortOrder = sortOrder,
 
                 Page = page,
                 PageSize = pageSize,

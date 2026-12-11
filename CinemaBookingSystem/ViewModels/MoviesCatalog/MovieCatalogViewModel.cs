@@ -25,8 +25,7 @@ namespace CinemaBookingSystem.ViewModels.MoviesCatalog
         public List<SelectListItem> AvailableReleaseYears { get; set; } = new();
 
         // Sorting
-        public string SortBy { get; set; } = "title";
-        public bool SortDescending { get; set; }
+        public string SortOrder { get; set; } = "title_asc";
 
         // Pagination
         public int Page { get; set; } = 1;
