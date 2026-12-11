@@ -17,7 +17,9 @@ namespace CinemaBookingSystem.Controllers
         public async Task<IActionResult> Index(
             string? searchTerm,
             List<int>? selectedGenreIds,
-            List<string>? selectedAgeRatings)
+            List<string>? selectedAgeRatings,
+            int? releaseYearFrom,
+            int? releaseYearTo)
         {
             var query = _context.Movies
                 .Where(m => m.IsActive);
@@ -41,6 +43,19 @@ namespace CinemaBookingSystem.Controllers
             {
                 query = query.Where(m =>
                     selectedAgeRatings.Contains(m.AgeRating));
+            }
+
+            // Filter by selected release years
+            if (releaseYearFrom.HasValue)
+            {
+                query = query.Where(m =>
+                    m.ReleaseDate.Year >= releaseYearFrom.Value);
+            }
+
+            if (releaseYearTo.HasValue)
+            {
+                query = query.Where(m =>
+                    m.ReleaseDate.Year <= releaseYearTo.Value);
             }
 
             var movies = await query
@@ -86,6 +101,18 @@ namespace CinemaBookingSystem.Controllers
                 })
                 .ToListAsync();
 
+            var availableReleaseYears = await _context.Movies
+                .Where(m => m.IsActive)
+                .Select(m => m.ReleaseDate.Year)
+                .Distinct()
+                .OrderByDescending(y => y)
+                .Select(y => new SelectListItem
+                {
+                    Value = y.ToString(),
+                    Text = y.ToString()
+                })
+                .ToListAsync();
+
             var viewModel = new MovieCatalogViewModel
             {
                 Movies = movies,
@@ -95,7 +122,11 @@ namespace CinemaBookingSystem.Controllers
                 GenreOptions = genreOptions,
 
                 SelectedAgeRatings = selectedAgeRatings ?? new List<string>(),
-                AgeRatingOptions = ageRatingOptions
+                AgeRatingOptions = ageRatingOptions,
+
+                ReleaseYearFrom = releaseYearFrom,
+                ReleaseYearTo = releaseYearTo,
+                AvailableReleaseYears = availableReleaseYears
             };
 
             return View(viewModel);

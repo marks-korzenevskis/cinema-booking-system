@@ -14,14 +14,15 @@ namespace CinemaBookingSystem.ViewModels.MoviesCatalog
         // Filters
         public List<int> SelectedGenreIds { get; set; } = new();
         public List<string> SelectedAgeRatings { get; set; } = new();
-        public List<int> SelectedReleaseYears { get; set; } = new();
+        public int? ReleaseYearFrom { get; set; }
+        public int? ReleaseYearTo { get; set; }
 
         public string ScreeningAvailability { get; set; } = "all";
 
         // Filter options
         public List<SelectListItem> GenreOptions { get; set; } = new();
         public List<SelectListItem> AgeRatingOptions { get; set; } = new();
-        public List<SelectListItem> ReleaseYearOptions { get; set; } = new();
+        public List<SelectListItem> AvailableReleaseYears { get; set; } = new();
 
         // Sorting
         public string SortBy { get; set; } = "title";

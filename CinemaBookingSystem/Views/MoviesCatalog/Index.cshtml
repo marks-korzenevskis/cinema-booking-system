@@ -82,6 +82,53 @@
                     }
                 </div>
             </div>
+
+            <!-- Release Year Filter -->
+            <div class="cinema-surface p-3 rounded mb-4">
+                <h5 class="mb-3">Release Year</h5>
+
+                <div class="row g-3">
+                    <div class="col-6">
+                        <label for="releaseYearFrom" class="form-label">
+                            From
+                        </label>
+
+                        <select id="releaseYearFrom"
+                                name="releaseYearFrom"
+                                class="form-select">
+                            <option value="">Any year</option>
+
+                            @foreach (var year in Model.AvailableReleaseYears)
+                            {
+                                <option value="@year.Value"
+                                        selected="@(Model.ReleaseYearFrom?.ToString() == year.Value)">
+                                    @year.Text
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-6">
+                        <label for="releaseYearTo" class="form-label">
+                            To
+                        </label>
+
+                        <select id="releaseYearTo"
+                                name="releaseYearTo"
+                                class="form-select">
+                            <option value="">Any year</option>
+
+                            @foreach (var year in Model.AvailableReleaseYears)
+                            {
+                                <option value="@year.Value"
+                                        selected="@(Model.ReleaseYearTo?.ToString() == year.Value)">
+                                    @year.Text
+                                </option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
         </form>
 
     </div>
