@@ -1,6 +1,7 @@
 ﻿using CinemaBookingSystem.Data;
 using CinemaBookingSystem.ViewModels.MoviesCatalog;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
 namespace CinemaBookingSystem.Controllers
@@ -13,7 +14,10 @@ namespace CinemaBookingSystem.Controllers
         {
             _context = context;
         }
-        public async Task<IActionResult> Index(string? searchTerm)
+        public async Task<IActionResult> Index(
+            string? searchTerm,
+            List<int>? selectedGenreIds,
+            List<string>? selectedAgeRatings)
         {
             var query = _context.Movies
                 .Where(m => m.IsActive);
@@ -23,6 +27,20 @@ namespace CinemaBookingSystem.Controllers
             {
                 query = query.Where(m =>
                     EF.Functions.ILike(m.Title, $"%{searchTerm}%"));
+            }
+
+            // Filter by selected genres
+            if (selectedGenreIds != null && selectedGenreIds.Any())
+            {
+                query = query.Where(m =>
+                    m.Genres.Any(g => selectedGenreIds.Contains(g.Id)));
+            }
+
+            // Filter by selected age ratings
+            if (selectedAgeRatings != null && selectedAgeRatings.Any())
+            {
+                query = query.Where(m =>
+                    selectedAgeRatings.Contains(m.AgeRating));
             }
 
             var movies = await query
@@ -43,10 +61,41 @@ namespace CinemaBookingSystem.Controllers
                 })
                 .ToListAsync();
 
+            var genreOptions = await _context.Genres
+                .OrderBy(g => g.Name)
+                .Select(g => new SelectListItem
+                {
+                    Value = g.Id.ToString(),
+                    Text = g.Name,
+                    Selected = selectedGenreIds != null &&
+                               selectedGenreIds.Contains(g.Id)
+                })
+                .ToListAsync();
+
+            var ageRatingOptions = await _context.Movies
+                .Where(m => m.IsActive)
+                .Select(m => m.AgeRating)
+                .Distinct()
+                .OrderBy(r => r)
+                .Select(r => new SelectListItem
+                {
+                    Value = r,
+                    Text = r,
+                    Selected = selectedAgeRatings != null &&
+                               selectedAgeRatings.Contains(r)
+                })
+                .ToListAsync();
+
             var viewModel = new MovieCatalogViewModel
             {
                 Movies = movies,
-                SearchTerm = searchTerm
+                SearchTerm = searchTerm,
+
+                SelectedGenreIds = selectedGenreIds ?? new List<int>(),
+                GenreOptions = genreOptions,
+
+                SelectedAgeRatings = selectedAgeRatings ?? new List<string>(),
+                AgeRatingOptions = ageRatingOptions
             };
 
             return View(viewModel);

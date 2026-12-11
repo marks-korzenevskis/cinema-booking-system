@@ -9,8 +9,10 @@
         <h1 class="mb-2">Movie Catalog</h1>
         <p class="text-muted">Explore our movie collection.</p>
 
+        
         <form method="get" asp-controller="MoviesCatalog" asp-action="Index">
-            <div class="input-group">
+            <!-- Search -->
+            <div class="input-group mb-3">
                 <input type="text"
                        name="searchTerm"
                        value="@Model.SearchTerm"
@@ -22,7 +24,66 @@
                     Search
                 </button>
             </div>
+
+            <!-- Genre Filters -->
+            <div class="cinema-surface p-3 rounded mb-4">
+                <h5 class="mb-3">Genres</h5>
+
+                <div class="d-flex flex-wrap gap-3">
+                    @foreach (var genre in Model.GenreOptions)
+                    {
+                        <div class="form-check">
+                            <input class="form-check-input"
+                                   type="checkbox"
+                                   name="selectedGenreIds"
+                                   value="@genre.Value"
+                                   id="genre_@genre.Value"
+                                   checked="@genre.Selected" />
+
+                            <label class="form-check-label"
+                                   for="genre_@genre.Value">
+                                @genre.Text
+                            </label>
+                        </div>
+                    }
+                </div>
+
+                <button type="submit" class="btn btn-primary mt-3">
+                    Apply Filters
+                </button>
+
+                <a asp-controller="MoviesCatalog"
+                   asp-action="Index"
+                   class="btn btn-outline-secondary mt-3">
+                    Clear Filters
+                </a>
+            </div>
+
+            <!-- Age Rating Filters -->
+            <div class="cinema-surface p-3 rounded mb-4">
+                <h5 class="mb-3">Age Rating</h5>
+
+                <div class="d-flex flex-wrap gap-3">
+                    @foreach (var ageRating in Model.AgeRatingOptions)
+                    {
+                        <div class="form-check">
+                            <input class="form-check-input"
+                                   type="checkbox"
+                                   name="selectedAgeRatings"
+                                   value="@ageRating.Value"
+                                   id="ageRating_@ageRating.Value"
+                                   checked="@ageRating.Selected" />
+
+                            <label class="form-check-label"
+                                   for="ageRating_@ageRating.Value">
+                                @ageRating.Text
+                            </label>
+                        </div>
+                    }
+                </div>
+            </div>
         </form>
+
     </div>
 
     @if (!Model.Movies.Any())
