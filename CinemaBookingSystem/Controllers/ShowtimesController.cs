@@ -1,4 +1,5 @@
-﻿using CinemaBookingSystem.Data;
+﻿
+using CinemaBookingSystem.Data;
 using CinemaBookingSystem.Models.Entities;
 using CinemaBookingSystem.ViewModels.Showtimes;
 using Microsoft.AspNetCore.Mvc;
@@ -18,30 +19,60 @@ namespace CinemaBookingSystem.Controllers
         public async Task<IActionResult> Index(DateOnly? date)
         {
             var now = DateTime.UtcNow;
+            var rigaTimeZone = GetRigaTimeZone();
 
-            // Get all available screening dates
-            var availableDates = await _context.Screenings
-                .Where(s => s.IsActive && s.StartTime > DateTime.UtcNow)
-                .Select(s => DateOnly.FromDateTime(s.StartTime))
+            var rigaNow = ConvertUtcToRigaTime(now, rigaTimeZone);
+            var today = DateOnly.FromDateTime(rigaNow);
+
+            // Get all upcoming screening dates in Riga time
+            var screeningStartTimes = await _context.Screenings
+                .Where(s => s.IsActive && s.StartTime > now)
+                .Select(s => s.StartTime)
+                .ToListAsync();
+
+            var availableDates = screeningStartTimes
+                .Select(startTime =>
+                    DateOnly.FromDateTime(
+                        ConvertUtcToRigaTime(startTime, rigaTimeZone)))
                 .Distinct()
                 .OrderBy(d => d)
-                .ToListAsync();
+                .ToList();
+
+            if (!availableDates.Any())
+            {
+                return View(new ShowtimesViewModel
+                {
+                    SelectedDate = today
+                });
+            }
 
             // Select the requested date or the nearest available date
             var selectedDate = date.HasValue &&
                                availableDates.Contains(date.Value)
                 ? date.Value
-                : availableDates.FirstOrDefault();
+                : availableDates.First();
 
-            // Get screenings for the selected date
+            // Convert selected Riga date boundaries to UTC
+            var rigaDayStart = selectedDate.ToDateTime(TimeOnly.MinValue);
+            var rigaDayEnd = selectedDate.AddDays(1).ToDateTime(TimeOnly.MinValue);
+
+            var utcDayStart = TimeZoneInfo.ConvertTimeToUtc(
+                rigaDayStart, rigaTimeZone);
+
+            var utcDayEnd = TimeZoneInfo.ConvertTimeToUtc(
+                rigaDayEnd, rigaTimeZone);
+
+            // Get screenings for the selected Riga date
             var screenings = await _context.Screenings
                 .Where(s =>
                     s.IsActive &&
-                    s.StartTime > DateTime.UtcNow &&
-                    DateOnly.FromDateTime(s.StartTime) == selectedDate)
+                    s.StartTime > now &&
+                    s.StartTime >= utcDayStart &&
+                    s.StartTime < utcDayEnd)
                 .OrderBy(s => s.StartTime)
                 .Select(s => new ScreeningCardViewModel
                 {
+                    MovieId = s.MovieId,
                     ScreeningId = s.Id,
                     MovieTitle = s.Movie.Title,
                     PosterUrl = s.Movie.PosterUrl,
@@ -51,11 +82,16 @@ namespace CinemaBookingSystem.Controllers
                     Genres = s.Movie.Genres
                         .Select(g => g.Name)
                         .ToList(),
-                    StartTime = s.StartTime,
-                    EndTime = s.EndTime,
+
+                    StartTime = ConvertUtcToRigaTime(
+                        s.StartTime, rigaTimeZone),
+                    EndTime = ConvertUtcToRigaTime(
+                        s.EndTime, rigaTimeZone),
+
                     CinemaHallName = s.CinemaHall.Name,
                     StandardPrice = s.StandardPrice,
                     VipPrice = s.VipPrice,
+
                     TotalSeats = s.CinemaHall.Seats
                         .Count(seat => seat.IsActive),
 
@@ -87,6 +123,26 @@ namespace CinemaBookingSystem.Controllers
             };
 
             return View(viewModel);
+        }
+
+        private static DateTime ConvertUtcToRigaTime(
+            DateTime utcTime, TimeZoneInfo timeZone)
+        {
+            return TimeZoneInfo.ConvertTimeFromUtc(
+                DateTime.SpecifyKind(utcTime, DateTimeKind.Utc),
+                timeZone);
+        }
+
+        private static TimeZoneInfo GetRigaTimeZone()
+        {
+            try
+            {
+                return TimeZoneInfo.FindSystemTimeZoneById("Europe/Riga");
+            }
+            catch (TimeZoneNotFoundException)
+            {
+                return TimeZoneInfo.FindSystemTimeZoneById("FLE Standard Time");
+            }
         }
     }
 }

@@ -1,0 +1,240 @@
+﻿@model CinemaBookingSystem.ViewModels.Showtimes.ShowtimesViewModel
+
+@{
+    ViewData["Title"] = "Showtimes";
+}
+
+<div class="container py-4">
+
+    <!-- Page Header -->
+    <div class="mb-4">
+        <h1 class="mb-2">Showtimes</h1>
+        <p class="text-muted">
+            Browse upcoming movie screenings and book your seats.
+        </p>
+    </div>
+
+    @if (!Model.AvailableDates.Any())
+    {
+        <!-- No Upcoming Screenings -->
+        <div class="cinema-surface p-5 rounded-3 text-center border">
+            <i class="bi bi-calendar-x fs-1 text-muted"></i>
+
+            <h5 class="mt-3 mb-2">No Upcoming Screenings</h5>
+
+            <p class="text-muted mb-0">
+                There are currently no upcoming screenings.
+                Please check back later.
+            </p>
+        </div>
+    }
+    else
+    {
+        <!-- Date Filters -->
+        <div class="d-flex flex-wrap gap-2 mb-4">
+            @foreach (var date in Model.AvailableDates)
+            {
+                var isSelected = date == Model.SelectedDate;
+
+                <a asp-controller="Showtimes"
+                   asp-action="Index"
+                   asp-route-date="@date.ToString("yyyy-MM-dd")"
+                   class="btn @(isSelected ? "btn-primary" : "btn-outline-secondary")">
+                    @date.ToString("dd MMM yyyy")
+                </a>
+            }
+        </div>
+
+        <!-- Selected Date -->
+        <div class="mb-4">
+            <h4 class="mb-0">
+                @Model.SelectedDate.ToString("dddd, dd MMMM yyyy")
+            </h4>
+        </div>
+
+        @if (!Model.Screenings.Any())
+        {
+            <!-- No Screenings For Selected Date -->
+            <div class="cinema-surface p-5 rounded-3 text-center border">
+                <i class="bi bi-calendar-x fs-1 text-muted"></i>
+
+                <h5 class="mt-3 mb-2">No Screenings Found</h5>
+
+                <p class="text-muted mb-0">
+                    There are no screenings available for this date.
+                    Please select another date.
+                </p>
+            </div>
+        }
+        else
+        {
+            <!-- Screening Cards -->
+            <div class="d-flex flex-column gap-3">
+
+                @foreach (var screening in Model.Screenings)
+                {
+                    var hours = screening.DurationMinutes / 60;
+                    var minutes = screening.DurationMinutes % 60;
+
+                    var formattedDuration = hours > 0
+                        ? $"{hours}h {minutes:D2}min"
+                        : $"{minutes} min";
+
+                    <div class="cinema-surface border rounded-3 p-3">
+
+                        <div class="row g-3">
+
+                            <!-- Movie Poster -->
+                            <div class="col-4 col-md-3 col-lg-2">
+
+                                <a asp-controller="MoviesCatalog"
+                                   asp-action="Details"
+                                   asp-route-id="@screening.MovieId"
+                                   class="d-block">
+
+                                    @if (!string.IsNullOrWhiteSpace(screening.PosterUrl))
+                                    {
+                                        <img src="@screening.PosterUrl"
+                                             alt="@screening.MovieTitle poster"
+                                             class="img-fluid rounded-3 w-100"
+                                             style="aspect-ratio: 2 / 3; object-fit: cover;" />
+                                    }
+                                    else
+                                    {
+                                        <div class="cinema-surface border rounded-3 d-flex align-items-center justify-content-center"
+                                             style="aspect-ratio: 2 / 3;">
+
+                                            <i class="bi bi-film fs-1 text-muted"></i>
+                                        </div>
+                                    }
+
+                                </a>
+
+                            </div>
+
+                            <!-- Screening Information -->
+                            <div class="col-8 col-md-9 col-lg-10 d-flex flex-column">
+
+                                <div class="row g-3">
+
+                                    <!-- Movie Details -->
+                                    <div class="col-md-8">
+
+                                        <h5 class="fw-bold mb-2">
+                                            @screening.MovieTitle
+                                        </h5>
+
+                                        <!-- Movie Information -->
+                                        <div class="d-flex flex-wrap gap-2 mb-3">
+
+                                            <span class="badge bg-secondary">
+                                                @screening.ReleaseYear
+                                            </span>
+
+                                            <span class="badge bg-secondary">
+                                                @screening.AgeRating
+                                            </span>
+
+                                            <span class="badge bg-secondary">
+                                                @formattedDuration
+                                            </span>
+
+                                        </div>
+
+                                        <!-- Genres -->
+                                        <div class="d-flex flex-wrap gap-2 mb-3">
+                                            @foreach (var genre in screening.Genres)
+                                            {
+                                                <span class="badge bg-primary">
+                                                    @genre
+                                                </span>
+                                            }
+                                        </div>
+
+                                        <!-- Screening Time -->
+                                        <h5 class="mb-3">
+                                            @screening.StartTime.ToString("HH:mm")
+                                            -
+                                            @screening.EndTime.ToString("HH:mm")
+                                        </h5>
+
+                                        <!-- Cinema Hall -->
+                                        <div>
+                                            <i class="bi bi-geo-alt text-primary me-1"></i>
+                                            <span>@screening.CinemaHallName</span>
+                                        </div>
+
+                                    </div>
+
+                                    <!-- Seat Availability -->
+                                    <div class="col-md-4 d-flex justify-content-md-end align-items-start">
+
+                                        <span class="badge bg-primary fs-6 px-3 py-2">
+                                            <i class="bi bi-grid-3x3 me-1"></i>
+                                            @screening.AvailableSeats / @screening.TotalSeats available
+                                        </span>
+
+                                    </div>
+
+                                </div>
+
+                                <!-- Prices and Select Seats -->
+                                <div class="row g-3 align-items-end mt-auto">
+
+                                    <!-- Prices -->
+                                    <div class="col-12 col-md-8">
+
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span class="text-muted">Standard</span>
+                                            <strong>
+                                                @screening.StandardPrice.ToString("C")
+                                            </strong>
+                                        </div>
+
+                                        <div class="d-flex justify-content-between">
+                                            <span class="text-muted">VIP</span>
+                                            <strong>
+                                                @screening.VipPrice.ToString("C")
+                                            </strong>
+                                        </div>
+
+                                    </div>
+
+                                    <!-- Select Seats -->
+                                    <div class="col-12 col-md-4">
+
+                                        @if (screening.AvailableSeats > 0)
+                                        {
+                                            <a asp-controller="SeatSelection"
+                                               asp-action="Index"
+                                               asp-route-screeningId="@screening.ScreeningId"
+                                               class="btn btn-primary w-100">
+
+                                                <i class="bi bi-grid-3x3 me-1"></i>
+                                                Select Seats
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <button class="btn btn-secondary w-100" disabled>
+                                                <i class="bi bi-x-circle me-1"></i>
+                                                Sold Out
+                                            </button>
+                                        }
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+        }
+    }
+
+</div>

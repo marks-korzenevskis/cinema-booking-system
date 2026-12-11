@@ -2,6 +2,7 @@
 {
     public class ScreeningCardViewModel
     {
+        public int MovieId { get; set; }
         public int ScreeningId { get; set; }
 
         // Movie information
