@@ -12,7 +12,7 @@ namespace CinemaBookingSystem.ViewModels.SeatSelection
 
         public SeatStatus Status { get; set; }
 
-        public int RowNumber { get; set; }
+        public string RowNumber { get; set; } = string.Empty;
     }
 
     public enum SeatStatus
