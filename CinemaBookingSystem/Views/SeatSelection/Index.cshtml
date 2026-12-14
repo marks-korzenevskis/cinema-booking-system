@@ -127,12 +127,14 @@
                                 : "bg-primary text-white";
 
                         <button type="button"
-                                class="@seatColor border-0 rounded-2 d-flex align-items-center justify-content-center"
+                                class="seat-button @seatColor border-0 rounded-2 d-flex align-items-center justify-content-center"
                                 style="width: 48px; height: 38px; flex-shrink: 0;"
                                 data-seat-id="@seat.Id"
                                 data-seat-number="@row.RowNumber@seat.SeatNumber"
                                 data-seat-type="@seat.SeatType"
-                                data-price="@(seat.SeatType == SeatType.VIP ? Model.VipPrice : Model.StandardPrice)"
+                                data-price="@((seat.SeatType == SeatType.VIP
+                                    ? Model.VipPrice
+                                    : Model.StandardPrice).ToString(System.Globalization.CultureInfo.InvariantCulture))"
                                 disabled="@isInactive">
 
                             <span class="small fw-semibold">
@@ -199,7 +201,8 @@
         <div class="d-flex justify-content-end">
             <button type="button"
                     id="addToCartButton"
-                    class="btn btn-primary px-4">
+                    class="btn btn-primary px-4"
+                    disabled>
                 <i class="bi bi-cart-plus me-1"></i>
                 Add to Cart
             </button>
@@ -208,3 +211,94 @@
     </div>
 
 </div>
+
+@section Scripts {
+    <script>
+        const selectedSeats = new Map();
+
+        const seatButtons = document.querySelectorAll('[data-seat-id]');
+        const selectedSeatsContainer = document.getElementById('selectedSeats');
+        const totalPriceElement = document.getElementById('totalPrice');
+        const addToCartButton = document.getElementById('addToCartButton');
+
+        const currencyFormatter = new Intl.NumberFormat('lv-LV', {
+            style: 'currency',
+            currency: 'EUR'
+        });
+
+        seatButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const seatId = button.dataset.seatId;
+
+                if (selectedSeats.has(seatId)) {
+                    selectedSeats.delete(seatId);
+                    button.classList.toggle('selected', selectedSeats.has(seatId));
+                } else {
+                    selectedSeats.set(seatId, {
+                        id: seatId,
+                        number: button.dataset.seatNumber,
+                        type: button.dataset.seatType,
+                        price: Number(button.dataset.price)
+                    });
+
+                    button.classList.toggle('selected', selectedSeats.has(seatId));
+                }
+
+                updateSelection();
+            });
+        });
+
+        function updateSelection() {
+            selectedSeatsContainer.innerHTML = '';
+
+            if (selectedSeats.size === 0) {
+                const emptyMessage = document.createElement('p');
+
+                emptyMessage.className = 'text-muted mb-0';
+                emptyMessage.textContent = 'No seats selected yet.';
+
+                selectedSeatsContainer.append(emptyMessage);
+            } else {
+                const fragment = document.createDocumentFragment();
+
+                selectedSeats.forEach(seat => {
+                    const card = document.createElement('div');
+
+                    card.className = 'cinema-surface border rounded-3 p-3';
+
+                    const header = document.createElement('div');
+                    header.className = 'd-flex justify-content-between align-items-center mb-2';
+
+                    const seatNumber = document.createElement('strong');
+                    seatNumber.textContent = seat.number;
+
+                    const seatType = document.createElement('span');
+                    seatType.className = seat.type === 'VIP'
+                        ? 'badge bg-warning text-dark'
+                        : 'badge bg-primary';
+                    seatType.textContent = seat.type;
+
+                    header.append(seatNumber, seatType);
+
+                    const price = document.createElement('span');
+                    price.className = 'text-muted small';
+                    price.textContent = currencyFormatter.format(seat.price);
+
+                    card.append(header, price);
+
+                    fragment.append(card);
+                });
+
+                selectedSeatsContainer.className = 'row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3';
+                selectedSeatsContainer.append(fragment);
+            }
+
+            const total = [...selectedSeats.values()]
+                .reduce((sum, seat) => sum + seat.price, 0);
+
+            totalPriceElement.textContent = currencyFormatter.format(total);
+
+            addToCartButton.disabled = selectedSeats.size === 0;
+        }
+    </script>
+}

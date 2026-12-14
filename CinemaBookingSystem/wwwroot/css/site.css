@@ -353,3 +353,47 @@ a {
     --bs-pagination-focus-bg: var(--cinema-card);
     --bs-pagination-focus-box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.25);
 }
+
+/* Seat Buttons */
+.seat-button {
+    border: 1px solid transparent !important;
+    transition: box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    cursor: pointer;
+}
+
+    /* Hover */
+    .seat-button:not(:disabled):not(.selected):hover {
+        border-color: #fff !important;
+        box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.2), 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Selected */
+    .seat-button.selected {
+        background-color: transparent !important;
+        border: 2px solid var(--cinema-primary) !important;
+        color: var(--cinema-primary) !important;
+        box-shadow: none;
+    }
+
+    .seat-button:disabled {
+        cursor: not-allowed;
+        opacity: 0.65;
+    }
+
+/* Add to Cart Button */
+#addToCartButton {
+    background-color: var(--cinema-primary);
+    border-color: var(--cinema-primary);
+    transition: opacity 0.2s ease, background-color 0.2s ease;
+}
+
+    #addToCartButton:hover:not(:disabled) {
+        background-color: var(--cinema-primary-hover);
+    }
+
+    #addToCartButton:disabled {
+        background-color: var(--cinema-primary);
+        border-color: var(--cinema-primary);
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
