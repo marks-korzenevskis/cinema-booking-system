@@ -129,6 +129,8 @@
             <div class="container py-4">
                 @RenderBody()
             </div>
+
+            <partial name="_Notifications" />
         </main>
 
         <footer class="cinema-footer">
@@ -150,6 +152,12 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        document.querySelectorAll('.toast').forEach(toastElement => {
+            bootstrap.Toast.getOrCreateInstance(toastElement).show();
+        });
+    </script>
 
     @await RenderSectionAsync("Scripts", required: false)
 
