@@ -122,6 +122,26 @@ namespace CinemaBookingSystem.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Remove(int id)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+
+            // Only the owner's hold can be deleted.
+            var deletedCount = await _context.SeatHolds
+                .Where(sh => sh.Id == id && sh.UserId == userId)
+                .ExecuteDeleteAsync();
+
+            if (deletedCount == 0)
+            {
+                return NotFound();
+            }
+
+            TempData["SuccessMessage"] = "Seat removed from your cart.";
+
+            return RedirectToAction(nameof(Index));
+        }
         private static DateTime ConvertUtcToRigaTime(
             DateTime utcTime, TimeZoneInfo timeZone)
         {
