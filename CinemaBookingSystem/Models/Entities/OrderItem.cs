@@ -15,6 +15,11 @@ namespace CinemaBookingSystem.Models.Entities
         [Range(0.01, 1000)]
         public decimal Price { get; set; }
 
+        // True while the seat is sold (order Pending or Paid).
+        // Set to false when the order fails or is cancelled, so the seat
+        // can be sold again while the order history is kept.
+        public bool IsActive { get; set; } = true;
+
         public Order Order { get; set; } = null!;
 
         public Screening Screening { get; set; } = null!;

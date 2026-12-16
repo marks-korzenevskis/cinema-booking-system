@@ -213,6 +213,9 @@ namespace CinemaBookingSystem.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
                     b.Property<int>("OrderId")
                         .HasColumnType("integer");
 
@@ -230,9 +233,11 @@ namespace CinemaBookingSystem.Data.Migrations
 
                     b.HasIndex("OrderId");
 
-                    b.HasIndex("ScreeningId");
-
                     b.HasIndex("SeatId");
+
+                    b.HasIndex("ScreeningId", "SeatId")
+                        .IsUnique()
+                        .HasFilter("\"IsActive\" = true");
 
                     b.ToTable("OrderItems");
                 });
