@@ -33,6 +33,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 builder.Services.AddHostedService<ScreeningStatusBackgroundService>();
+builder.Services.AddHostedService<SeatHoldCleanupBackgroundService>();
 
 var app = builder.Build();
 
