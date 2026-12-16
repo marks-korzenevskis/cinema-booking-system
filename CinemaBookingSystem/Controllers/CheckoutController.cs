@@ -55,5 +55,18 @@ namespace CinemaBookingSystem.Controllers
 
             return RedirectToAction(nameof(Confirmation), new { id = result.OrderId });
         }
+        public async Task<IActionResult> Confirmation(int id)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+
+            var viewModel = await _checkoutService.GetConfirmationAsync(userId, id);
+
+            if (viewModel == null)
+            {
+                return NotFound();
+            }
+
+            return View(viewModel);
+        }
     }
 }
