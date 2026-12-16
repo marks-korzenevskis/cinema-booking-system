@@ -81,6 +81,24 @@ a {
     --bs-btn-focus-shadow-rgb: 139, 92, 246;
 }
 
+/* Primary button */
+.btn-primary {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--cinema-primary);
+    --bs-btn-border-color: var(--cinema-primary);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--cinema-primary-hover);
+    --bs-btn-hover-border-color: var(--cinema-primary-hover);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--cinema-primary-hover);
+    --bs-btn-active-border-color: var(--cinema-primary-hover);
+    --bs-btn-focus-shadow-rgb: 139, 92, 246;
+    --bs-btn-disabled-color: #fff;
+    --bs-btn-disabled-bg: var(--cinema-primary);
+    --bs-btn-disabled-border-color: var(--cinema-primary);
+    --bs-btn-disabled-opacity: 0.4;
+}
+
 /* Outline primary button */
 .btn-outline-primary {
     --bs-btn-color: var(--cinema-primary-light);
@@ -91,6 +109,15 @@ a {
     --bs-btn-active-color: #fff;
     --bs-btn-active-bg: var(--cinema-primary-hover);
     --bs-btn-active-border-color: var(--cinema-primary-hover);
+    --bs-btn-focus-shadow-rgb: 139, 92, 246;
+}
+
+/* Link button */
+.btn-link {
+    --bs-btn-color: var(--cinema-primary-light);
+    --bs-btn-hover-color: var(--cinema-primary);
+    --bs-btn-active-color: var(--cinema-primary);
+    --bs-btn-disabled-color: var(--cinema-text-muted);
     --bs-btn-focus-shadow-rgb: 139, 92, 246;
 }
 
@@ -380,20 +407,8 @@ a {
         opacity: 0.65;
     }
 
-/* Add to Cart Button */
-#addToCartButton {
-    background-color: var(--cinema-primary);
-    border-color: var(--cinema-primary);
-    transition: opacity 0.2s ease, background-color 0.2s ease;
+/* Cart seat list toggle */
+.cart-toggle[aria-expanded="true"] .when-collapsed,
+.cart-toggle[aria-expanded="false"] .when-expanded {
+    display: none;
 }
-
-    #addToCartButton:hover:not(:disabled) {
-        background-color: var(--cinema-primary-hover);
-    }
-
-    #addToCartButton:disabled {
-        background-color: var(--cinema-primary);
-        border-color: var(--cinema-primary);
-        opacity: 0.4;
-        cursor: not-allowed;
-    }

@@ -1,0 +1,34 @@
+﻿@model CinemaBookingSystem.ViewModels.Cart.CartItemViewModel
+@using CinemaBookingSystem.Models.Entities
+
+<li class="list-group-item bg-transparent d-flex justify-content-between align-items-center px-0">
+
+    <div>
+        <strong>@Model.SeatLabel</strong>
+
+        <span class="badge @(Model.SeatType == SeatType.VIP ? "bg-warning text-dark" : "bg-primary") ms-2">
+            @Model.SeatType
+        </span>
+    </div>
+
+    <div class="d-flex align-items-center gap-3">
+
+        <span>@Model.Price.ToString("C")</span>
+
+        <form asp-controller="Cart"
+              asp-action="Remove"
+              asp-route-id="@Model.HoldId"
+              method="post">
+
+            <button type="submit"
+                    class="btn btn-sm btn-outline-primary"
+                    title="Remove seat"
+                    aria-label="Remove seat @Model.SeatLabel">
+                <i class="bi bi-trash"></i>
+            </button>
+
+        </form>
+
+    </div>
+
+</li>

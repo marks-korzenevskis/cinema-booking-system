@@ -1,0 +1,179 @@
+﻿@model CinemaBookingSystem.ViewModels.Cart.CartViewModel
+@using CinemaBookingSystem.Models.Entities
+
+@{
+    ViewData["Title"] = "Your Cart";
+}
+
+<div class="container py-4">
+
+    <div class="mb-4">
+        <h1 class="mb-2">Your Cart</h1>
+        <p class="text-muted mb-0">
+            Review your selected seats before checkout.
+        </p>
+    </div>
+
+    @if (!Model.Groups.Any())
+    {
+        <!-- Empty cart -->
+        <div class="cinema-surface p-5 rounded-3 text-center border">
+            <i class="bi bi-cart-x fs-1 text-muted"></i>
+
+            <h5 class="mt-3 mb-2">Your cart is empty</h5>
+
+            <p class="text-muted mb-4">
+                Choose a screening and select your seats to get started.
+            </p>
+
+            <a asp-controller="Showtimes"
+               asp-action="Index"
+               class="btn btn-primary">
+                Browse showtimes
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+
+            <!-- Cart items -->
+            <div class="col-lg-8">
+
+                <p class="text-muted">
+                    <i class="bi bi-clock me-1"></i>
+                    Your seats are held until
+                    <strong>@Model.HeldUntil!.Value.ToString("HH:mm")</strong>.
+                </p>
+
+                @foreach (var group in Model.Groups)
+                {
+                    <div class="cinema-surface border rounded-3 shadow-sm p-4 mb-4">
+
+                        <div class="row g-3">
+
+                            <div class="col-4 col-md-3">
+                                @if (!string.IsNullOrEmpty(group.PosterUrl))
+                                {
+                                    <img src="@group.PosterUrl"
+                                         alt="@group.MovieTitle poster"
+                                         class="img-fluid rounded-3 w-100" />
+                                }
+                                else
+                                {
+                                    <div class="rounded-3 border d-flex align-items-center justify-content-center h-100"
+                                         style="min-height: 120px;">
+                                        <i class="bi bi-film fs-1 text-muted"></i>
+                                    </div>
+                                }
+                            </div>
+
+                            <div class="col-8 col-md-9">
+
+                                <h5 class="mb-2">@group.MovieTitle</h5>
+
+                                <div class="d-flex flex-wrap gap-3 text-muted small mb-3">
+                                    <span>
+                                        <i class="bi bi-calendar3 me-1"></i>
+                                        @group.StartTime.ToString("ddd, dd MMM yyyy")
+                                    </span>
+                                    <span>
+                                        <i class="bi bi-clock me-1"></i>
+                                        @group.StartTime.ToString("HH:mm") -
+                                        @group.EndTime.ToString("HH:mm")
+                                    </span>
+                                    <span>
+                                        <i class="bi bi-geo-alt me-1"></i>
+                                        @group.CinemaHallName
+                                    </span>
+                                </div>
+
+                                @{
+                                    const int visibleSeats = 3;
+                                    var visibleItems = group.Items.Take(visibleSeats).ToList();
+                                    var hiddenItems = group.Items.Skip(visibleSeats).ToList();
+                                }
+
+                                <ul class="list-group list-group-flush">
+                                    @foreach (var item in visibleItems)
+                                    {
+                                        <partial name="_CartSeatRow" model="item" />
+                                    }
+                                </ul>
+
+                                @if (hiddenItems.Any())
+                                {
+                                    <div class="collapse" id="seats-@group.ScreeningId">
+                                        <ul class="list-group list-group-flush">
+                                            @foreach (var item in hiddenItems)
+                                            {
+                                                <partial name="_CartSeatRow" model="item" />
+                                            }
+                                        </ul>
+                                    </div>
+
+                                    <button type="button"
+                                            class="btn btn-link text-decoration-none p-0 mt-2 cart-toggle"
+                                            data-bs-toggle="collapse"
+                                            data-bs-target="#seats-@group.ScreeningId"
+                                            aria-expanded="false"
+                                            aria-controls="seats-@group.ScreeningId">
+                                        <span class="when-collapsed">
+                                            Show @hiddenItems.Count more <i class="bi bi-chevron-down"></i>
+                                        </span>
+                                        <span class="when-expanded">
+                                            Show less <i class="bi bi-chevron-up"></i>
+                                        </span>
+                                    </button>
+                                }
+
+                                <div class="d-flex justify-content-between align-items-center border-top pt-3 mt-3">
+                                    <span class="text-muted">Screening total</span>
+                                    <strong class="text-primary">@group.Subtotal.ToString("C")</strong>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Order summary -->
+            <div class="col-lg-4">
+                <div class="cinema-surface border rounded-3 shadow-sm p-4">
+
+                    <h5 class="mb-3">Order Summary</h5>
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Seats</span>
+                        <span>@Model.SeatCount</span>
+                    </div>
+
+                    <hr />
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="mb-0">Total</h5>
+                        <h4 class="text-primary fw-bold mb-0">
+                            @Model.Total.ToString("C")
+                        </h4>
+                    </div>
+
+                    <button type="button"
+                            class="btn btn-primary w-100 mb-2"
+                            disabled>
+                        Proceed to Checkout
+                    </button>
+
+                    <a asp-controller="Showtimes"
+                       asp-action="Index"
+                       class="btn btn-outline-primary w-100">
+                        Continue browsing
+                    </a>
+
+                </div>
+            </div>
+
+        </div>
+    }
+
+</div>

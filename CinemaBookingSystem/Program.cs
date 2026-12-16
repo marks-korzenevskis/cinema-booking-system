@@ -24,6 +24,8 @@ builder.Services.AddScoped<
     IUserClaimsPrincipalFactory<ApplicationUser>,
     ApplicationUserClaimsPrincipalFactory>();
 
+builder.Services.AddScoped<SeatHoldService>();
+
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Account/Login";
@@ -31,6 +33,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 builder.Services.AddHostedService<ScreeningStatusBackgroundService>();
+builder.Services.AddHostedService<SeatHoldCleanupBackgroundService>();
 
 var app = builder.Build();
 

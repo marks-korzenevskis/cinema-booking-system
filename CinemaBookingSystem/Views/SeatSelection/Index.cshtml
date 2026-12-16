@@ -198,15 +198,25 @@
         </div>
 
         <!-- Add to Cart -->
-        <div class="d-flex justify-content-end">
-            <button type="button"
+        <form id="addToCartForm"
+              asp-controller="Cart"
+              asp-action="Add"
+              method="post"
+              class="d-flex justify-content-end"
+              data-authenticated="@(User.Identity?.IsAuthenticated == true ? "true" : "false")"
+              data-login-url="@Url.Action("Login", "Account")">
+
+            <input type="hidden" name="screeningId" value="@Model.ScreeningId" />
+
+            <button type="submit"
                     id="addToCartButton"
                     class="btn btn-primary px-4"
                     disabled>
                 <i class="bi bi-cart-plus me-1"></i>
                 Add to Cart
             </button>
-        </div>
+
+        </form>
 
     </div>
 
@@ -300,5 +310,24 @@
 
             addToCartButton.disabled = selectedSeats.size === 0;
         }
+
+        const addToCartForm = document.getElementById('addToCartForm');
+
+        addToCartForm.addEventListener('submit', () => {
+            // Replace previous seat inputs with the current selection.
+            addToCartForm
+                .querySelectorAll('input[name="seatIds"]')
+                .forEach(input => input.remove());
+
+            selectedSeats.forEach(seat => {
+                const input = document.createElement('input');
+
+                input.type = 'hidden';
+                input.name = 'seatIds';
+                input.value = seat.id;
+
+                addToCartForm.append(input);
+            });
+        });
     </script>
 }
