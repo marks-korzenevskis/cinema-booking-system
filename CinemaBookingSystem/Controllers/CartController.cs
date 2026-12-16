@@ -1,5 +1,6 @@
 ﻿using CinemaBookingSystem.Data;
 using CinemaBookingSystem.Models.Entities;
+using CinemaBookingSystem.Services;
 using CinemaBookingSystem.ViewModels.Cart;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -12,10 +13,12 @@ namespace CinemaBookingSystem.Controllers
     public class CartController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly SeatHoldService _seatHoldService;
 
-        public CartController(ApplicationDbContext context)
+        public CartController(ApplicationDbContext context, SeatHoldService seatHoldService)
         {
             _context = context;
+            _seatHoldService = seatHoldService;
         }
 
         public async Task<IActionResult> Index()
@@ -98,7 +101,27 @@ namespace CinemaBookingSystem.Controllers
 
             return View(viewModel);
         }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Add(int screeningId, List<int>? seatIds)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
+            var result = await _seatHoldService.HoldSeatsAsync(
+                userId,
+                screeningId,
+                seatIds ?? new List<int>());
+
+            if (!result.Success)
+            {
+                TempData["ErrorMessage"] = result.Error;
+
+                return RedirectToAction(
+                    "Index", "SeatSelection", new { screeningId });
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
         private static DateTime ConvertUtcToRigaTime(
             DateTime utcTime, TimeZoneInfo timeZone)
         {

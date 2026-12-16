@@ -7,7 +7,7 @@ namespace CinemaBookingSystem.Services
     public class SeatHoldService
     {
         private const int HoldMinutes = 10;
-        private const int MaxSeatsPerRequest = 10;
+        private const int MaxSeatsPerScreening = 10;
 
         private readonly ApplicationDbContext _context;
 
@@ -24,10 +24,10 @@ namespace CinemaBookingSystem.Services
             var requestedSeatIds = seatIds.Distinct().ToList();
 
             if (requestedSeatIds.Count == 0 ||
-                requestedSeatIds.Count > MaxSeatsPerRequest)
+                requestedSeatIds.Count > MaxSeatsPerScreening)
             {
                 return SeatHoldResult.Fail(
-                    $"Please select between 1 and {MaxSeatsPerRequest} seats.");
+                    $"Please select between 1 and {MaxSeatsPerScreening} seats.");
             }
 
             var now = DateTime.UtcNow;
@@ -104,8 +104,23 @@ namespace CinemaBookingSystem.Services
 
                 var expiresAt = now.AddMinutes(HoldMinutes);
 
-                foreach (var seatId in requestedSeatIds
-                             .Where(id => !alreadyHeldByUser.Contains(id)))
+                var seatIdsToHold = requestedSeatIds
+                    .Where(id => !alreadyHeldByUser.Contains(id))
+                    .ToList();
+
+                var activeHoldCount = await _context.SeatHolds
+                    .CountAsync(sh =>
+                        sh.UserId == userId &&
+                        sh.ScreeningId == screeningId &&
+                        sh.ExpiresAt > now);
+
+                if (activeHoldCount + seatIdsToHold.Count > MaxSeatsPerScreening)
+                {
+                    return SeatHoldResult.Fail(
+                        $"You can hold up to {MaxSeatsPerScreening} seats per screening.");
+                }
+
+                foreach (var seatId in seatIdsToHold)
                 {
                     _context.SeatHolds.Add(new SeatHold
                     {

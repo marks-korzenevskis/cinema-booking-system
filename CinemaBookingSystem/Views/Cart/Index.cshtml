@@ -7,7 +7,12 @@
 
 <div class="container py-4">
 
-    <h1 class="mb-4">Your Cart</h1>
+    <div class="mb-4">
+        <h1 class="mb-2">Your Cart</h1>
+        <p class="text-muted mb-0">
+            Review your selected seats before checkout.
+        </p>
+    </div>
 
     @if (!Model.Groups.Any())
     {
@@ -83,24 +88,49 @@
                                     </span>
                                 </div>
 
+                                @{
+                                    const int visibleSeats = 3;
+                                    var visibleItems = group.Items.Take(visibleSeats).ToList();
+                                    var hiddenItems = group.Items.Skip(visibleSeats).ToList();
+                                }
+
                                 <ul class="list-group list-group-flush">
-                                    @foreach (var item in group.Items)
+                                    @foreach (var item in visibleItems)
                                     {
-                                        <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center px-0">
-
-                                            <div>
-                                                <strong>@item.SeatLabel</strong>
-
-                                                <span class="badge @(item.SeatType == SeatType.VIP ? "bg-warning text-dark" : "bg-primary") ms-2">
-                                                    @item.SeatType
-                                                </span>
-                                            </div>
-
-                                            <span>@item.Price.ToString("C")</span>
-
-                                        </li>
+                                        <partial name="_CartSeatRow" model="item" />
                                     }
                                 </ul>
+
+                                @if (hiddenItems.Any())
+                                {
+                                    <div class="collapse" id="seats-@group.ScreeningId">
+                                        <ul class="list-group list-group-flush">
+                                            @foreach (var item in hiddenItems)
+                                            {
+                                                <partial name="_CartSeatRow" model="item" />
+                                            }
+                                        </ul>
+                                    </div>
+
+                                    <button type="button"
+                                            class="btn btn-link text-decoration-none p-0 mt-2 cart-toggle"
+                                            data-bs-toggle="collapse"
+                                            data-bs-target="#seats-@group.ScreeningId"
+                                            aria-expanded="false"
+                                            aria-controls="seats-@group.ScreeningId">
+                                        <span class="when-collapsed">
+                                            Show @hiddenItems.Count more <i class="bi bi-chevron-down"></i>
+                                        </span>
+                                        <span class="when-expanded">
+                                            Show less <i class="bi bi-chevron-up"></i>
+                                        </span>
+                                    </button>
+                                }
+
+                                <div class="d-flex justify-content-between align-items-center border-top pt-3 mt-3">
+                                    <span class="text-muted">Screening total</span>
+                                    <strong class="text-primary">@group.Subtotal.ToString("C")</strong>
+                                </div>
 
                             </div>
                         </div>
@@ -136,7 +166,7 @@
 
                     <a asp-controller="Showtimes"
                        asp-action="Index"
-                       class="btn btn-outline-secondary w-100">
+                       class="btn btn-outline-primary w-100">
                         Continue browsing
                     </a>
 

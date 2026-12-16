@@ -1,0 +1,16 @@
+﻿@model CinemaBookingSystem.ViewModels.Cart.CartItemViewModel
+@using CinemaBookingSystem.Models.Entities
+
+<li class="list-group-item bg-transparent d-flex justify-content-between align-items-center px-0">
+
+    <div>
+        <strong>@Model.SeatLabel</strong>
+
+        <span class="badge @(Model.SeatType == SeatType.VIP ? "bg-warning text-dark" : "bg-primary") ms-2">
+            @Model.SeatType
+        </span>
+    </div>
+
+    <span>@Model.Price.ToString("C")</span>
+
+</li>
