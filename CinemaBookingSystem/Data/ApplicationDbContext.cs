@@ -123,6 +123,12 @@ namespace CinemaBookingSystem.Data
                 .WithMany(s => s.OrderItems)
                 .HasForeignKey(oi => oi.SeatId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            // A seat can have only one active order item per screening.
+            builder.Entity<OrderItem>()
+                .HasIndex(oi => new { oi.ScreeningId, oi.SeatId })
+                .IsUnique()
+                .HasFilter("\"IsActive\" = true");
         }
 
         // SeatHold configuration

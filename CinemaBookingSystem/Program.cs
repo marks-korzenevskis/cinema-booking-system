@@ -25,6 +25,7 @@ builder.Services.AddScoped<
     ApplicationUserClaimsPrincipalFactory>();
 
 builder.Services.AddScoped<SeatHoldService>();
+builder.Services.AddScoped<CheckoutService>();
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
