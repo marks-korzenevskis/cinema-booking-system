@@ -9,10 +9,14 @@ namespace CinemaBookingSystem.Controllers
     public class CheckoutController : Controller
     {
         private readonly SeatHoldService _seatHoldService;
+        private readonly CheckoutService _checkoutService;
 
-        public CheckoutController(SeatHoldService seatHoldService)
+        public CheckoutController(
+            SeatHoldService seatHoldService,
+            CheckoutService checkoutService)
         {
             _seatHoldService = seatHoldService;
+            _checkoutService = checkoutService;
         }
 
         public async Task<IActionResult> Index()
@@ -29,6 +33,27 @@ namespace CinemaBookingSystem.Controllers
             }
 
             return View(cart);
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Pay(
+            int expectedTotalCents, bool simulateSuccess)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+
+            var result = await _checkoutService.PlaceOrderAsync(
+                userId,
+                simulateSuccess,
+                expectedTotalCents / 100m);
+
+            if (!result.Success)
+            {
+                TempData["ErrorMessage"] = result.Error;
+
+                return RedirectToAction("Index", "Cart");
+            }
+
+            return RedirectToAction(nameof(Confirmation), new { id = result.OrderId });
         }
     }
 }

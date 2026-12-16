@@ -91,22 +91,33 @@
                 </div>
 
                 <!-- Actions -->
-                <div class="d-grid gap-2">
+                <form asp-controller="Checkout"
+                      asp-action="Pay"
+                      method="post"
+                      class="d-grid gap-2">
 
-                    <button type="button"
-                            class="btn btn-primary btn-lg"
-                            disabled>
+                    <!-- Total in cents, so the number format of the
+                         server culture cannot change its meaning. -->
+                    <input type="hidden"
+                           name="expectedTotalCents"
+                           value="@((int)(Model.Total * 100))" />
+
+                    <button type="submit"
+                            name="simulateSuccess"
+                            value="true"
+                            class="btn btn-primary btn-lg">
                         <i class="bi bi-lock me-1"></i>
                         Pay @Model.Total.ToString("C")
                     </button>
 
-                    <button type="button"
-                            class="btn btn-outline-primary"
-                            disabled>
+                    <button type="submit"
+                            name="simulateSuccess"
+                            value="false"
+                            class="btn btn-outline-primary">
                         Simulate failed payment
                     </button>
 
-                </div>
+                </form>
 
                 <div class="text-center mt-3">
                     <a asp-controller="Cart"
