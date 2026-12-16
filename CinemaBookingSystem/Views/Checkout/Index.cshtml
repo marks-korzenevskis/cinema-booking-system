@@ -1,0 +1,165 @@
+﻿@model CinemaBookingSystem.ViewModels.Cart.CartViewModel
+
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<div class="container py-4">
+
+    <!-- Page Header -->
+    <div class="mb-4">
+        <h1 class="mb-2">Checkout</h1>
+        <p class="text-muted mb-0">
+            Complete the test payment to confirm your order.
+        </p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <!-- Payment -->
+            <div class="cinema-surface border rounded-3 shadow-sm p-4 mb-4">
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0">Payment</h5>
+                    <span class="badge bg-warning text-dark">Test mode</span>
+                </div>
+
+                <!-- Total -->
+                <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 pb-3 mb-4 border-bottom">
+
+                    <div>
+                        <div class="text-muted small mb-1">Total to pay</div>
+                        <div class="display-6 fw-bold text-primary">
+                            @Model.Total.ToString("C")
+                        </div>
+                    </div>
+
+                    <div class="text-muted small text-sm-end">
+                        <div>
+                            <i class="bi bi-ticket-perforated me-1"></i>
+                            @Model.SeatCount @(Model.SeatCount == 1 ? "seat" : "seats")
+                        </div>
+                        <div>
+                            <i class="bi bi-clock me-1"></i>
+                            Held until @Model.HeldUntil!.Value.ToString("HH:mm")
+                        </div>
+                    </div>
+
+                </div>
+
+                <p class="text-muted small">
+                    No real payment is made and no card data is sent or stored.
+                    These details are for demonstration only.
+                </p>
+
+                <!-- Card details (demonstration only) -->
+                <div class="row g-3 mb-4">
+
+                    <div class="col-12">
+                        <label class="form-label">Card number</label>
+                        <input type="text"
+                               class="form-control"
+                               value="4242 4242 4242 4242"
+                               disabled />
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Cardholder name</label>
+                        <input type="text"
+                               class="form-control"
+                               value="TEST CARDHOLDER"
+                               disabled />
+                    </div>
+
+                    <div class="col-6">
+                        <label class="form-label">Expiry date</label>
+                        <input type="text"
+                               class="form-control"
+                               value="12/30"
+                               disabled />
+                    </div>
+
+                    <div class="col-6">
+                        <label class="form-label">CVC</label>
+                        <input type="text"
+                               class="form-control"
+                               value="123"
+                               disabled />
+                    </div>
+
+                </div>
+
+                <!-- Actions -->
+                <div class="d-grid gap-2">
+
+                    <button type="button"
+                            class="btn btn-primary btn-lg"
+                            disabled>
+                        <i class="bi bi-lock me-1"></i>
+                        Pay @Model.Total.ToString("C")
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-outline-primary"
+                            disabled>
+                        Simulate failed payment
+                    </button>
+
+                </div>
+
+                <div class="text-center mt-3">
+                    <a asp-controller="Cart"
+                       asp-action="Index"
+                       class="small">
+                        <i class="bi bi-arrow-left"></i> Back to cart
+                    </a>
+                </div>
+
+            </div>
+
+            <!-- Order overview -->
+            <div class="cinema-surface border rounded-3 shadow-sm p-4">
+
+                <h5 class="mb-3">Your order</h5>
+
+                <ul class="list-group list-group-flush">
+
+                    @foreach (var group in Model.Groups)
+                    {
+                        <li class="list-group-item bg-transparent d-flex justify-content-between align-items-start gap-3 px-0">
+
+                            <div>
+                                <div class="fw-semibold">@group.MovieTitle</div>
+
+                                <div class="text-muted small">
+                                    @group.StartTime.ToString("ddd, dd MMM")
+                                    &middot;
+                                    @group.StartTime.ToString("HH:mm")
+                                    &middot;
+                                    @group.CinemaHallName
+                                </div>
+                            </div>
+
+                            <div class="text-end">
+                                <div class="fw-semibold">
+                                    @group.Subtotal.ToString("C")
+                                </div>
+
+                                <div class="text-muted small">
+                                    @group.Items.Count
+                                    @(group.Items.Count == 1 ? "seat" : "seats")
+                                </div>
+                            </div>
+
+                        </li>
+                    }
+
+                </ul>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
