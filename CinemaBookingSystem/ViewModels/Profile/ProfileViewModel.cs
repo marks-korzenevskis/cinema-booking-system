@@ -15,5 +15,7 @@ namespace CinemaBookingSystem.ViewModels.Profile
         public int TicketCount => Orders
             .Where(o => o.Status == OrderStatus.Paid)
             .Sum(o => o.SeatCount);
+
+        public List<UpcomingTicketViewModel> UpcomingTickets { get; set; } = new();
     }
 }

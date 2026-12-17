@@ -53,11 +53,60 @@ namespace CinemaBookingSystem.Controllers
                 order.OrderDate = RigaTime.FromUtc(order.OrderDate);
             }
 
+            var now = DateTime.UtcNow;
+
+            var upcomingItems = await _context.OrderItems
+                .AsNoTracking()
+                .Where(oi =>
+                    oi.Order.UserId == userId &&
+                    oi.Order.Status == OrderStatus.Paid &&
+                    oi.IsActive &&
+                    oi.Screening.StartTime > now)
+                .OrderBy(oi => oi.Screening.StartTime)
+                .ThenBy(oi => oi.Seat.RowNumber)
+                .ThenBy(oi => oi.Seat.SeatNumber)
+                .Select(oi => new
+                {
+                    oi.OrderId,
+                    oi.ScreeningId,
+                    MovieTitle = oi.Screening.Movie.Title,
+                    CinemaHallName = oi.Screening.CinemaHall.Name,
+                    oi.Screening.StartTime,
+                    oi.Screening.EndTime,
+                    oi.Seat.RowNumber,
+                    oi.Seat.SeatNumber,
+                    oi.Seat.SeatType
+                })
+                .ToListAsync();
+
+            var upcomingTickets = upcomingItems
+                .GroupBy(i => new { i.OrderId, i.ScreeningId })
+                .Select(g =>
+                {
+                    var first = g.First();
+
+                    return new UpcomingTicketViewModel
+                    {
+                        OrderId = first.OrderId,
+                        MovieTitle = first.MovieTitle,
+                        CinemaHallName = first.CinemaHallName,
+                        StartTime = RigaTime.FromUtc(first.StartTime),
+                        EndTime = RigaTime.FromUtc(first.EndTime),
+                        Seats = g.Select(i => new UpcomingSeatViewModel
+                        {
+                            SeatLabel = $"{i.RowNumber}{i.SeatNumber}",
+                            SeatType = i.SeatType
+                        }).ToList()
+                    };
+                })
+                .ToList();
+
             var viewModel = new ProfileViewModel
             {
                 FullName = $"{user.FirstName} {user.LastName}".Trim(),
                 Email = user.Email ?? string.Empty,
-                Orders = orders
+                Orders = orders,
+                UpcomingTickets = upcomingTickets
             };
 
             return View(viewModel);
