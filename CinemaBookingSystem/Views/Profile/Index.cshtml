@@ -134,7 +134,12 @@
                                 </div>
                             </div>
 
-                            <span class="text-muted small">Order #@ticket.OrderId</span>
+                            <a asp-controller="Profile"
+                               asp-action="Order"
+                               asp-route-id="@ticket.OrderId"
+                               class="small">
+                                Order #@ticket.OrderId
+                            </a>
 
                         </div>
                     </div>
@@ -199,9 +204,12 @@
                                     @order.TotalAmount.ToString("C")
                                 </strong>
 
-                                <span class="btn btn-outline-primary btn-sm disabled">
+                                <a asp-controller="Profile"
+                                   asp-action="Order"
+                                   asp-route-id="@order.OrderId"
+                                   class="btn btn-outline-primary btn-sm">
                                     Details
-                                </span>
+                                </a>
                             </div>
 
                         </div>

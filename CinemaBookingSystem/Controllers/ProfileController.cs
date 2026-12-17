@@ -13,10 +13,14 @@ namespace CinemaBookingSystem.Controllers
     public class ProfileController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly OrderService _orderService;
 
-        public ProfileController(ApplicationDbContext context)
+        public ProfileController(
+            ApplicationDbContext context,
+            OrderService orderService)
         {
             _context = context;
+            _orderService = orderService;
         }
 
         public async Task<IActionResult> Index()
@@ -110,6 +114,19 @@ namespace CinemaBookingSystem.Controllers
             };
 
             return View(viewModel);
+        }
+        public async Task<IActionResult> Order(int id)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+
+            var order = await _orderService.GetOrderAsync(userId, id);
+
+            if (order == null)
+            {
+                return NotFound();
+            }
+
+            return View(order);
         }
     }
 }

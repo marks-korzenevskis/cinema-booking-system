@@ -26,6 +26,7 @@ builder.Services.AddScoped<
 
 builder.Services.AddScoped<SeatHoldService>();
 builder.Services.AddScoped<CheckoutService>();
+builder.Services.AddScoped<OrderService>();
 
 builder.Services.ConfigureApplicationCookie(options =>
 {

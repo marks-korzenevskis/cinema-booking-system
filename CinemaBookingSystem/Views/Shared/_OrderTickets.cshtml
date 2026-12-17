@@ -1,0 +1,47 @@
+﻿@model IEnumerable<CinemaBookingSystem.ViewModels.Checkout.ConfirmationScreeningViewModel>
+@using CinemaBookingSystem.Models.Entities
+
+@foreach (var screening in Model)
+{
+    <div class="cinema-surface border rounded-3 shadow-sm p-4 mb-4">
+
+        <h5 class="mb-2">@screening.MovieTitle</h5>
+
+        <div class="d-flex flex-wrap gap-3 text-muted small mb-3">
+            <span>
+                <i class="bi bi-calendar3 me-1"></i>
+                @screening.StartTime.ToString("ddd, dd MMM yyyy")
+            </span>
+            <span>
+                <i class="bi bi-clock me-1"></i>
+                @screening.StartTime.ToString("HH:mm") -
+                @screening.EndTime.ToString("HH:mm")
+            </span>
+            <span>
+                <i class="bi bi-geo-alt me-1"></i>
+                @screening.CinemaHallName
+            </span>
+        </div>
+
+        <ul class="list-group list-group-flush">
+            @foreach (var ticket in screening.Tickets)
+            {
+                <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center px-0">
+
+                    <div>
+                        <i class="bi bi-ticket-perforated me-2 text-primary"></i>
+                        <strong>@ticket.SeatLabel</strong>
+
+                        <span class="badge @(ticket.SeatType == SeatType.VIP ? "bg-warning text-dark" : "bg-primary") ms-2">
+                            @ticket.SeatType
+                        </span>
+                    </div>
+
+                    <span>@ticket.Price.ToString("C")</span>
+
+                </li>
+            }
+        </ul>
+
+    </div>
+}
