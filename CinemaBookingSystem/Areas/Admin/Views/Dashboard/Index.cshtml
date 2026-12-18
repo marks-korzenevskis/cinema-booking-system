@@ -1,4 +1,4 @@
-﻿
+﻿@model CinemaBookingSystem.ViewModels.Admin.Dashboard.DashboardViewModel
 @{
     ViewData["Title"] = "Dashboard";
 }
@@ -14,47 +14,58 @@
 <!-- Statistics -->
 <div class="row g-3 mb-4">
 
-    <div class="col-12 col-sm-6 col-xl-3">
+    <div class="col-12 col-sm-6 col-xl">
         <div class="cinema-card h-100 p-3 shadow-sm">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <span class="text-muted">Total Movies</span>
                 <i class="bi bi-film fs-4 text-primary"></i>
             </div>
-            <h3 class="fw-bold mb-1">—</h3>
-            <small class="text-muted">No data yet</small>
+            <h3 class="fw-bold mb-1">@Model.TotalMovies</h3>
+            <small class="text-muted">In the catalog</small>
         </div>
     </div>
 
-    <div class="col-12 col-sm-6 col-xl-3">
+    <div class="col-12 col-sm-6 col-xl">
         <div class="cinema-card h-100 p-3 shadow-sm">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <span class="text-muted">Upcoming Screenings</span>
                 <i class="bi bi-calendar-event fs-4 text-primary"></i>
             </div>
-            <h3 class="fw-bold mb-1">—</h3>
-            <small class="text-muted">No data yet</small>
+            <h3 class="fw-bold mb-1">@Model.UpcomingScreenings</h3>
+            <small class="text-muted">Active and scheduled</small>
         </div>
     </div>
 
-    <div class="col-12 col-sm-6 col-xl-3">
+    <div class="col-12 col-sm-6 col-xl">
         <div class="cinema-card h-100 p-3 shadow-sm">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <span class="text-muted">Total Orders</span>
+                <span class="text-muted">Paid Orders</span>
                 <i class="bi bi-ticket-perforated fs-4 text-primary"></i>
             </div>
-            <h3 class="fw-bold mb-1">—</h3>
-            <small class="text-muted">No data yet</small>
+            <h3 class="fw-bold mb-1">@Model.PaidOrders</h3>
+            <small class="text-muted">Completed purchases</small>
         </div>
     </div>
 
-    <div class="col-12 col-sm-6 col-xl-3">
+    <div class="col-12 col-sm-6 col-xl">
         <div class="cinema-card h-100 p-3 shadow-sm">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <span class="text-muted">Total Revenue</span>
                 <i class="bi bi-wallet2 fs-4 text-primary"></i>
             </div>
-            <h3 class="fw-bold mb-1">—</h3>
-            <small class="text-muted">No data yet</small>
+            <h3 class="fw-bold mb-1">@Model.TotalRevenue.ToString("0.00") €</h3>
+            <small class="text-muted">From paid orders</small>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl">
+        <div class="cinema-card h-100 p-3 shadow-sm">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="text-muted">Total Users</span>
+                <i class="bi bi-people fs-4 text-primary"></i>
+            </div>
+            <h3 class="fw-bold mb-1">@Model.TotalUsers</h3>
+            <small class="text-muted">Registered accounts</small>
         </div>
     </div>
 
