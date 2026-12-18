@@ -8,5 +8,6 @@
         public List<string> Roles { get; set; } = new();
         public int OrdersCount { get; set; }
         public bool IsDeactivated { get; set; }
+        public bool IsCurrentUser { get; set; }
     }
 }

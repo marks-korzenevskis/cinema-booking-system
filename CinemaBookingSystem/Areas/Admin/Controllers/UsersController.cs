@@ -29,6 +29,8 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
         {
             var now = DateTimeOffset.UtcNow;
 
+            var currentUserId = _userManager.GetUserId(User);
+
             var users = await _context.Users
                 .AsNoTracking()
                 .OrderBy(u => u.LastName)
@@ -39,6 +41,7 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
                     FullName = u.FirstName + " " + u.LastName,
                     Email = u.Email ?? string.Empty,
                     OrdersCount = u.Orders.Count(),
+                    IsCurrentUser = u.Id == currentUserId,
                     IsDeactivated = u.LockoutEnd != null && u.LockoutEnd > now
                 })
                 .ToListAsync();
@@ -147,6 +150,42 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
 
             TempData["SuccessMessage"] = $"Role changed to {role}.";
             return RedirectToAction(nameof(Details), new { id });
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ToggleStatus(string id)
+        {
+            var user = await _userManager.FindByIdAsync(id);
+            if (user == null)
+            {
+                return NotFound();
+            }
+
+            if (user.Id == _userManager.GetUserId(User))
+            {
+                TempData["ErrorMessage"] = "You cannot deactivate your own account.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var isDeactivated = user.LockoutEnd != null
+                && user.LockoutEnd > DateTimeOffset.UtcNow;
+
+            if (isDeactivated)
+            {
+                await _userManager.SetLockoutEndDateAsync(user, null);
+                await _userManager.ResetAccessFailedCountAsync(user);
+                TempData["SuccessMessage"] = "User activated successfully!";
+            }
+            else
+            {
+                await _userManager.SetLockoutEnabledAsync(user, true);
+                await _userManager.SetLockoutEndDateAsync(user, DateTimeOffset.MaxValue);
+                TempData["SuccessMessage"] = "User deactivated successfully!";
+            }
+
+            await _userManager.UpdateSecurityStampAsync(user);
+
+            return RedirectToAction(nameof(Index));
         }
     }
 }

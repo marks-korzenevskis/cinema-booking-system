@@ -68,6 +68,24 @@
                                    class="btn btn-sm btn-outline-info">
                                     <i class="bi bi-eye"></i>
                                 </a>
+
+                                @if (!user.IsCurrentUser)
+                                {
+                                    <form asp-action="ToggleStatus" asp-route-id="@user.Id" method="post" class="d-inline">
+                                        @if (user.IsDeactivated)
+                                        {
+                                            <button type="submit" class="btn btn-sm btn-outline-success" title="Activate">
+                                                <i class="bi bi-toggle-off"></i>
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button type="submit" class="btn btn-sm btn-outline-warning" title="Deactivate">
+                                                <i class="bi bi-toggle-on"></i>
+                                            </button>
+                                        }
+                                    </form>
+                                }
                             </td>
                         </tr>
                     }
