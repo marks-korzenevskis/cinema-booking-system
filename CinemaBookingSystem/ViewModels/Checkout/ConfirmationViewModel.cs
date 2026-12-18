@@ -15,5 +15,7 @@ namespace CinemaBookingSystem.ViewModels.Checkout
         public string? TransactionReference { get; set; }
 
         public List<ConfirmationScreeningViewModel> Screenings { get; set; } = new();
+
+        public bool CanCancel { get; set; }
     }
 }

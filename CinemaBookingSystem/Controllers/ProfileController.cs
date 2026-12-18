@@ -128,5 +128,30 @@ namespace CinemaBookingSystem.Controllers
 
             return View(order);
         }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Cancel(int id)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+
+            var result = await _orderService.CancelOrderAsync(userId, id);
+
+            if (result.NotFound)
+            {
+                return NotFound();
+            }
+
+            if (result.Success)
+            {
+                TempData["SuccessMessage"] =
+                    "Order cancelled. The seats have been released.";
+            }
+            else
+            {
+                TempData["ErrorMessage"] = result.Error;
+            }
+
+            return RedirectToAction(nameof(Order), new { id });
+        }
     }
 }

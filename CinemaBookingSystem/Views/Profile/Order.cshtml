@@ -53,6 +53,47 @@
 
             </div>
 
+            <!-- Cancellation -->
+            @if (Model.Status == OrderStatus.Paid)
+            {
+                <div class="cinema-surface border rounded-3 shadow-sm p-4 mb-4">
+
+                    <h5 class="mb-2">Cancellation</h5>
+
+                    <p class="text-muted small mb-3">
+                        You can cancel the whole order up to
+                        @CinemaBookingSystem.Services.OrderService.CancellationCutoffHours
+                        hours before the first screening. The seats are
+                        released and no refund is made.
+                    </p>
+
+                    @if (Model.CanCancel)
+                    {
+                        <button type="button"
+                                class="btn btn-outline-danger"
+                                data-bs-toggle="modal"
+                                data-bs-target="#cancelOrderModal">
+                            <i class="bi bi-x-circle me-1"></i>
+                            Cancel order
+                        </button>
+                    }
+                    else
+                    {
+                        <button type="button"
+                                class="btn btn-outline-danger"
+                                disabled>
+                            <i class="bi bi-x-circle me-1"></i>
+                            Cancel order
+                        </button>
+
+                        <div class="text-muted small mt-2">
+                            The cancellation period for this order has ended.
+                        </div>
+                    }
+
+                </div>
+            }
+
             <!-- Tickets -->
             <h5 class="mb-3">Tickets</h5>
 
@@ -62,3 +103,50 @@
     </div>
 </div>
 
+@if (Model.CanCancel)
+{
+    <!-- Cancel confirmation -->
+    <div class="modal fade"
+         id="cancelOrderModal"
+         tabindex="-1"
+         aria-labelledby="cancelOrderModalLabel"
+         aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-body-tertiary">
+
+                <div class="modal-header">
+                    <h5 class="modal-title" id="cancelOrderModalLabel">
+                        Cancel order #@Model.OrderId?
+                    </h5>
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    The seats will be released and the order will be marked
+                    as cancelled. No refund is made. This cannot be undone.
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button"
+                            class="btn btn-outline-primary"
+                            data-bs-dismiss="modal">
+                        Keep order
+                    </button>
+
+                    <form asp-controller="Profile"
+                          asp-action="Cancel"
+                          asp-route-id="@Model.OrderId"
+                          method="post">
+                        <button type="submit" class="btn btn-danger">
+                            Yes, cancel order
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+}

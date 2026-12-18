@@ -56,6 +56,10 @@ namespace CinemaBookingSystem.Services
                 OrderDate = RigaTime.FromUtc(order.OrderDate),
                 Status = order.Status,
                 TotalAmount = order.TotalAmount,
+                CanCancel = order.Items.Any() &&
+                IsCancellable(
+                    order.Status,
+                    order.Items.Min(i => i.StartTime)),
                 TransactionReference = order.TransactionReference,
                 Screenings = order.Items
                     .GroupBy(i => i.ScreeningId)
