@@ -1,0 +1,117 @@
+﻿@model CinemaBookingSystem.ViewModels.Admin.Users.UserDetailsViewModel
+
+@{
+    ViewData["Title"] = "User Details";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">@Model.FullName</h2>
+        <p class="text-muted mb-0">@Model.Email</p>
+    </div>
+
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>
+        Back to Users
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="cinema-surface rounded-3 shadow-sm p-3">
+            <h5 class="mb-3">Account</h5>
+
+            <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted">Status</span>
+                @if (Model.IsDeactivated)
+                {
+                    <span class="badge bg-danger">Deactivated</span>
+                }
+                else
+                {
+                    <span class="badge bg-success">Active</span>
+                }
+            </div>
+
+            <div class="d-flex justify-content-between mb-3">
+                <span class="text-muted">Role</span>
+                <span class="badge @(Model.Role == "Admin" ? "bg-primary" : "bg-secondary")">@Model.Role</span>
+            </div>
+
+            <hr />
+
+            <h6 class="mb-2">Change role</h6>
+
+            @if (Model.IsCurrentUser)
+            {
+                <p class="text-muted small mb-0">You cannot change your own role.</p>
+            }
+            else
+            {
+                <form asp-action="ChangeRole" asp-route-id="@Model.Id" method="post">
+                    <div class="input-group">
+                        <select name="role" class="form-select">
+                            <option value="Customer" selected="@(Model.Role == "Customer")">Customer</option>
+                            <option value="Admin" selected="@(Model.Role == "Admin")">Admin</option>
+                        </select>
+                        <button type="submit" class="btn btn-primary">Save</button>
+                    </div>
+                </form>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="cinema-surface rounded-3 shadow-sm p-3">
+            <h5 class="mb-3">Orders</h5>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle cinema-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">#</th>
+                            <th scope="col">Date</th>
+                            <th scope="col">Total</th>
+                            <th scope="col">Status</th>
+                            <th scope="col" class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Orders.Any())
+                        {
+                            @foreach (var order in Model.Orders)
+                            {
+                                <tr>
+                                    <td>@order.Id</td>
+                                    <td>@order.OrderDate.ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td>@order.TotalAmount.ToString("0.00") €</td>
+                                    <td><span class="badge @badgeClass">@order.Status</span></td>
+                                    <td class="text-end">
+                                        <a asp-controller="Orders"
+                                           asp-action="Details"
+                                           asp-route-id="@order.Id"
+                                           class="btn btn-sm btn-outline-info">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center py-5">
+                                    <i class="bi bi-receipt fs-1 text-muted"></i>
+                                    <h6 class="mt-3">No orders found</h6>
+                                    <p class="text-muted small mb-0">
+                                        This user has not placed any orders yet.
+                                    </p>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,6 +1,9 @@
 ﻿using CinemaBookingSystem.Data;
+using CinemaBookingSystem.Models.Entities;
+using CinemaBookingSystem.Services;
 using CinemaBookingSystem.ViewModels.Admin.Users;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,11 +13,16 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
     [Authorize(Roles = "Admin")]
     public class UsersController : Controller
     {
+        private static readonly string[] AllowedRoles = { "Admin", "Customer" };
         private readonly ApplicationDbContext _context;
+        private readonly UserManager<ApplicationUser> _userManager;
 
-        public UsersController(ApplicationDbContext context)
+        public UsersController(
+            ApplicationDbContext context,
+            UserManager<ApplicationUser> userManager)
         {
             _context = context;
+            _userManager = userManager;
         }
 
         public async Task<IActionResult> Index()
@@ -54,6 +62,91 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
             }
 
             return View(users);
+        }
+        public async Task<IActionResult> Details(string id)
+        {
+            var user = await _userManager.FindByIdAsync(id);
+            if (user == null)
+            {
+                return NotFound();
+            }
+
+            var roles = await _userManager.GetRolesAsync(user);
+
+            var orders = await _context.Orders
+                .AsNoTracking()
+                .Where(o => o.UserId == id)
+                .OrderByDescending(o => o.OrderDate)
+                .ToListAsync();
+
+            var model = new UserDetailsViewModel
+            {
+                Id = user.Id,
+                FullName = $"{user.FirstName} {user.LastName}",
+                Email = user.Email ?? string.Empty,
+                Role = roles.FirstOrDefault() ?? "Customer",
+                IsDeactivated = user.LockoutEnd != null && user.LockoutEnd > DateTimeOffset.UtcNow,
+                IsCurrentUser = user.Id == _userManager.GetUserId(User),
+                Orders = orders.Select(o => new UserOrderViewModel
+                {
+                    Id = o.Id,
+                    OrderDate = RigaTime.FromUtc(o.OrderDate),
+                    TotalAmount = o.TotalAmount,
+                    Status = o.Status.ToString()
+                }).ToList()
+            };
+
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChangeRole(string id, string role)
+        {
+            if (!AllowedRoles.Contains(role))
+            {
+                return BadRequest();
+            }
+
+            var user = await _userManager.FindByIdAsync(id);
+            if (user == null)
+            {
+                return NotFound();
+            }
+
+            if (user.Id == _userManager.GetUserId(User))
+            {
+                TempData["ErrorMessage"] = "You cannot change your own role.";
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
+            var currentRoles = await _userManager.GetRolesAsync(user);
+            if (currentRoles.Contains(role) && currentRoles.Count == 1)
+            {
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
+
+            if (!currentRoles.Contains(role))
+            {
+                var addResult = await _userManager.AddToRoleAsync(user, role);
+                if (!addResult.Succeeded)
+                {
+                    TempData["ErrorMessage"] = "Could not change the role.";
+                    return RedirectToAction(nameof(Details), new { id });
+                }
+            }
+
+            var toRemove = currentRoles.Where(r => r != role).ToList();
+            if (toRemove.Any())
+            {
+                await _userManager.RemoveFromRolesAsync(user, toRemove);
+            }
+
+            await _userManager.UpdateSecurityStampAsync(user);
+
+            TempData["SuccessMessage"] = $"Role changed to {role}.";
+            return RedirectToAction(nameof(Details), new { id });
         }
     }
 }
