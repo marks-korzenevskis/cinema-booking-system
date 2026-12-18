@@ -1,4 +1,5 @@
 ﻿@model CinemaBookingSystem.ViewModels.Admin.Dashboard.DashboardViewModel
+@using CinemaBookingSystem.Models.Entities
 @{
     ViewData["Title"] = "Dashboard";
 }
@@ -71,18 +72,70 @@
 
 </div>
 
-<!-- Revenue chart -->
-<div class="cinema-surface shadow-sm rounded-3 p-3 mb-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <div>
-            <h5 class="fw-bold mb-0">Revenue</h5>
-            <small class="text-muted">Last 30 days, paid orders only</small>
+<!-- Revenue chart + Top movies -->
+<div class="row g-3 mb-4">
+
+    <div class="col-12 col-xl-8">
+        <div class="cinema-surface shadow-sm rounded-3 h-100 p-3">
+            <div class="mb-3">
+                <h5 class="fw-bold mb-0">Revenue</h5>
+                <small class="text-muted">Last 30 days, paid orders only</small>
+            </div>
+
+            <div style="height: 300px;">
+                <canvas id="revenueChart"></canvas>
+            </div>
         </div>
     </div>
 
-    <div style="height: 300px;">
-        <canvas id="revenueChart"></canvas>
+    <div class="col-12 col-xl-4">
+        <div class="cinema-surface shadow-sm rounded-3 h-100 p-3">
+            <div class="mb-3">
+                <h5 class="fw-bold mb-0">Top Movies</h5>
+                <small class="text-muted">By tickets sold, all time</small>
+            </div>
+
+            @if (Model.TopMovies.Any())
+            {
+                var maxTickets = Model.TopMovies.Max(m => m.TicketsSold);
+
+                @foreach (var movie in Model.TopMovies)
+                {
+                    var percent = movie.TicketsSold * 100 / maxTickets;
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-baseline mb-1">
+                            <span class="fw-semibold text-truncate me-2">@movie.Title</span>
+                            <small class="text-muted text-nowrap">
+                                @movie.TicketsSold tickets · @movie.Revenue.ToString("0.00") €
+                            </small>
+                        </div>
+
+                        <div class="progress" style="height: 6px;">
+                            <div class="progress-bar"
+                                 role="progressbar"
+                                 style="width: @percent%"
+                                 aria-valuenow="@percent"
+                                 aria-valuemin="0"
+                                 aria-valuemax="100">
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="bi bi-film fs-1 text-muted"></i>
+                    <h6 class="mt-3">No sales yet</h6>
+                    <p class="text-muted small mb-0">
+                        Best-selling movies will appear here.
+                    </p>
+                </div>
+            }
+        </div>
     </div>
+
 </div>
 
 <!-- Quick Actions -->
@@ -165,13 +218,60 @@
 
             <hr class="border-secondary opacity-25">
 
-            <div class="text-center py-5">
-                <i class="bi bi-receipt fs-1 text-muted"></i>
-                <h6 class="mt-3">No orders yet</h6>
-                <p class="text-muted small mb-0">
-                    Customer orders will appear here.
-                </p>
-            </div>
+            @if (Model.RecentOrders.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle cinema-table mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">#</th>
+                                <th scope="col">Customer</th>
+                                <th scope="col">Date</th>
+                                <th scope="col">Total</th>
+                                <th scope="col">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var order in Model.RecentOrders)
+                            {
+                                <tr>
+                                    <td>
+                                        <a asp-area="Admin"
+                                           asp-controller="Orders"
+                                           asp-action="Details"
+                                           asp-route-id="@order.Id"
+                                           class="text-primary text-decoration-none">
+                                            @order.Id
+                                        </a>
+                                    </td>
+                                    <td>@order.CustomerName</td>
+                                    <td>@order.OrderDate.ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td>@order.TotalAmount.ToString("0.00") €</td>
+                                    <td>
+                                        <span class="badge @(order.Status switch {
+                                            OrderStatus.Paid => "bg-success",
+                                            OrderStatus.Cancelled => "bg-secondary",
+                                            OrderStatus.Failed => "bg-danger",
+                                            _ => "bg-warning text-dark" })">
+                                            @order.Status
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="bi bi-receipt fs-1 text-muted"></i>
+                    <h6 class="mt-3">No orders yet</h6>
+                    <p class="text-muted small mb-0">
+                        Customer orders will appear here.
+                    </p>
+                </div>
+            }
 
         </div>
     </div>
@@ -192,13 +292,40 @@
 
             <hr class="border-secondary opacity-25">
 
-            <div class="text-center py-5">
-                <i class="bi bi-calendar-x fs-1 text-muted"></i>
-                <h6 class="mt-3">No upcoming screenings</h6>
-                <p class="text-muted small mb-0">
-                    Scheduled screenings will appear here.
-                </p>
-            </div>
+            @if (Model.UpcomingScreeningsList.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle cinema-table mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Movie</th>
+                                <th scope="col">Hall</th>
+                                <th scope="col">Starts</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var screening in Model.UpcomingScreeningsList)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@screening.MovieTitle</td>
+                                    <td>@screening.HallName</td>
+                                    <td>@screening.StartTime.ToString("dd.MM.yyyy HH:mm")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="bi bi-calendar-x fs-1 text-muted"></i>
+                    <h6 class="mt-3">No upcoming screenings</h6>
+                    <p class="text-muted small mb-0">
+                        Scheduled screenings will appear here.
+                    </p>
+                </div>
+            }
 
         </div>
     </div>

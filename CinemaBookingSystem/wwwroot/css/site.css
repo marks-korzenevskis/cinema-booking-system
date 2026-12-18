@@ -429,3 +429,9 @@ a {
 .cart-toggle[aria-expanded="false"] .when-expanded {
     display: none;
 }
+
+/* Progress bar */
+.progress {
+    --bs-progress-bg: rgba(255, 255, 255, 0.08);
+    --bs-progress-bar-bg: var(--cinema-primary);
+}

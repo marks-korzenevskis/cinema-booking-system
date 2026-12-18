@@ -61,6 +61,68 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
                 model.RevenueValues.Add(revenueByDay.TryGetValue(day, out var sum) ? sum : 0);
             }
 
+            var recentOrders = await _context.Orders
+                .AsNoTracking()
+                .OrderByDescending(o => o.OrderDate)
+                .Take(5)
+                .Select(o => new
+                {
+                    o.Id,
+                    CustomerName = o.User.FirstName + " " + o.User.LastName,
+                    o.OrderDate,
+                    o.TotalAmount,
+                    o.Status
+                })
+                .ToListAsync();
+
+            model.RecentOrders = recentOrders
+                .Select(o => new DashboardOrderViewModel
+                {
+                    Id = o.Id,
+                    CustomerName = o.CustomerName,
+                    OrderDate = RigaTime.FromUtc(o.OrderDate),
+                    TotalAmount = o.TotalAmount,
+                    Status = o.Status
+                })
+                .ToList();
+
+            var upcoming = await _context.Screenings
+                .AsNoTracking()
+                .Where(s => s.IsActive && s.StartTime > now)
+                .OrderBy(s => s.StartTime)
+                .Take(5)
+                .Select(s => new
+                {
+                    MovieTitle = s.Movie.Title,
+                    HallName = s.CinemaHall.Name,
+                    s.StartTime
+                })
+                .ToListAsync();
+
+            model.UpcomingScreeningsList = upcoming
+                .Select(s => new DashboardScreeningViewModel
+                {
+                    MovieTitle = s.MovieTitle,
+                    HallName = s.HallName,
+                    StartTime = RigaTime.FromUtc(s.StartTime)
+                })
+                .ToList();
+
+            model.TopMovies = await _context.OrderItems
+                .AsNoTracking()
+                .Where(oi => oi.Order.Status == OrderStatus.Paid)
+                .GroupBy(oi => new { oi.Screening.MovieId, oi.Screening.Movie.Title })
+                .OrderByDescending(g => g.Count())
+                .ThenBy(g => g.Key.Title)
+                .Take(5)
+                .Select(g => new DashboardTopMovieViewModel
+                {
+                    Title = g.Key.Title,
+                    TicketsSold = g.Count(),
+                    Revenue = g.Sum(oi => oi.Price)
+                })
+                .ToListAsync();
+
             return View(model);
         }
     }
