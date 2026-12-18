@@ -1,4 +1,5 @@
 ﻿using CinemaBookingSystem.Data;
+using CinemaBookingSystem.Models.Entities;
 using CinemaBookingSystem.ViewModels.Checkout;
 using Microsoft.EntityFrameworkCore;
 
@@ -83,6 +84,78 @@ namespace CinemaBookingSystem.Services
                     .OrderBy(s => s.StartTime)
                     .ToList()
             };
+        }
+        public const int CancellationCutoffHours = 2;
+
+        // The single place where the cancellation rule is defined.
+        public static bool IsCancellable(
+            OrderStatus status, DateTime earliestStartUtc)
+        {
+            return status == OrderStatus.Paid &&
+                   earliestStartUtc > DateTime.UtcNow.AddHours(CancellationCutoffHours);
+        }
+
+        public async Task<OrderResult> CancelOrderAsync(
+            string userId, int orderId)
+        {
+            // Only the owner can cancel the order.
+            var order = await _context.Orders
+                .AsNoTracking()
+                .Where(o => o.Id == orderId && o.UserId == userId)
+                .Select(o => new
+                {
+                    o.Status,
+                    EarliestStart = o.OrderItems
+                        .Min(oi => (DateTime?)oi.Screening.StartTime)
+                })
+                .FirstOrDefaultAsync();
+
+            if (order == null)
+            {
+                return OrderResult.Missing();
+            }
+
+            if (order.Status != OrderStatus.Paid)
+            {
+                return OrderResult.Fail("Only paid orders can be cancelled.");
+            }
+
+            // Every screening in the order must start later than the cutoff.
+            if (order.EarliestStart == null ||
+                !IsCancellable(order.Status, order.EarliestStart.Value))
+            {
+                return OrderResult.Fail(
+                    $"Orders can be cancelled up to {CancellationCutoffHours} " +
+                    "hours before the screening.");
+            }
+
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync();
+
+            // The status is part of the condition, so a second request
+            // (another tab, double click) finds nothing to cancel.
+            var updatedOrders = await _context.Orders
+                .Where(o =>
+                    o.Id == orderId &&
+                    o.UserId == userId &&
+                    o.Status == OrderStatus.Paid)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(o => o.Status, OrderStatus.Cancelled));
+
+            if (updatedOrders == 0)
+            {
+                return OrderResult.Fail("This order has already been changed.");
+            }
+
+            // The seats become available again, the rows stay as history.
+            await _context.OrderItems
+                .Where(oi => oi.OrderId == orderId)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(oi => oi.IsActive, false));
+
+            await transaction.CommitAsync();
+
+            return OrderResult.Ok();
         }
     }
 }
