@@ -13,14 +13,23 @@ namespace CinemaBookingSystem.Services
         {
             _context = context;
         }
-
-        public async Task<ConfirmationViewModel?> GetOrderAsync(
+        public Task<ConfirmationViewModel?> GetOrderAsync(
             string userId, int orderId)
         {
             // Only the owner can open the order.
-            var order = await _context.Orders
+            return BuildOrderViewModelAsync(
+                _context.Orders.Where(o => o.Id == orderId && o.UserId == userId));
+        }
+        public Task<ConfirmationViewModel?> GetOrderForAdminAsync(int orderId)
+        {
+            return BuildOrderViewModelAsync(
+                _context.Orders.Where(o => o.Id == orderId));
+        }
+        public async Task<ConfirmationViewModel?> BuildOrderViewModelAsync(
+            IQueryable<Order> orders)
+        {
+            var order = await orders
                 .AsNoTracking()
-                .Where(o => o.Id == orderId && o.UserId == userId)
                 .Select(o => new
                 {
                     o.Id,

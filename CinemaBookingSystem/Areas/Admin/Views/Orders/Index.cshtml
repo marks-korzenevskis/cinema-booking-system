@@ -60,10 +60,14 @@
                             </td>
 
                             <td class="text-end">
-                                <span class="btn btn-sm btn-outline-info disabled"
-                                      title="Details">
+                                <a asp-area="Admin"
+                                   asp-controller="Orders"
+                                   asp-action="Details"
+                                   asp-route-id="@order.Id"
+                                   class="btn btn-sm btn-outline-info"
+                                   title="Details">
                                     <i class="bi bi-eye"></i>
-                                </span>
+                                </a>
                             </td>
                         </tr>
                     }

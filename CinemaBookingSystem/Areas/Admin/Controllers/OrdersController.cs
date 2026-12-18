@@ -12,10 +12,14 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
     public class OrdersController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly OrderService _orderService;
 
-        public OrdersController(ApplicationDbContext context)
+        public OrdersController(
+            ApplicationDbContext context,
+            OrderService orderService)
         {
             _context = context;
+            _orderService = orderService;
         }
 
         public async Task<IActionResult> Index()
@@ -41,6 +45,59 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
             }
 
             return View(orders);
+        }
+        public async Task<IActionResult> Details(int id)
+        {
+            var order = await _orderService.GetOrderForAdminAsync(id);
+
+            if (order == null)
+            {
+                return NotFound();
+            }
+            // Customer and payments are not part of the shared order query.
+            var extra = await _context.Orders
+                .AsNoTracking()
+                .Where(o => o.Id == id)
+                .Select(o => new
+                {
+                    o.UserId,
+                    CustomerName = o.User.FirstName + " " + o.User.LastName,
+                    CustomerEmail = o.User.Email ?? string.Empty,
+                    Payment = o.Payments
+                        .OrderBy(p => p.CreatedAt)
+                        .Select(p => new OrderPaymentViewModel
+                        {
+                            Amount = p.Amount,
+                            Status = p.Status,
+                            Method = p.PaymentMethod,
+                            TransactionReference = p.TransactionReference,
+                            CreatedAt = p.CreatedAt,
+                            ProcessedAt = p.ProcessedAt
+                        })
+                        .FirstOrDefault()
+                })
+                .FirstAsync();
+
+            var payment = extra.Payment;
+
+            if (payment != null)
+            {
+                payment.CreatedAt = RigaTime.FromUtc(payment.CreatedAt);
+
+                if (payment.ProcessedAt != null)
+                {
+                    payment.ProcessedAt = RigaTime.FromUtc(payment.ProcessedAt.Value);
+                }
+            }
+
+            return View(new OrderDetailsViewModel
+            {
+                Order = order,
+                CustomerId = extra.UserId,
+                CustomerName = extra.CustomerName,
+                CustomerEmail = extra.CustomerEmail,
+                Payment = extra.Payment
+            });
         }
     }
 }
