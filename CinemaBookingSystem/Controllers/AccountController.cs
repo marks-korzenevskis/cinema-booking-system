@@ -117,6 +117,13 @@ namespace CinemaBookingSystem.Controllers
                 return RedirectToAction("Index", "Home");
             }
 
+            if (result.IsLockedOut)
+            {
+                ModelState.AddModelError(string.Empty,
+                    "Your account has been deactivated. Please contact the administrator.");
+                return View(model);
+            }
+
             ModelState.AddModelError(string.Empty, "Invalid email or password.");
 
             return View(model);
