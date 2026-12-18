@@ -1,5 +1,8 @@
 ﻿@model IEnumerable<CinemaBookingSystem.ViewModels.Checkout.ConfirmationScreeningViewModel>
 @using CinemaBookingSystem.Models.Entities
+@{
+    var downloadOrderId = ViewData["DownloadOrderId"] as int?;
+}
 
 @foreach (var screening in Model)
 {
@@ -37,7 +40,21 @@
                         </span>
                     </div>
 
-                    <span>@ticket.Price.ToString("C")</span>
+                    <div class="d-flex align-items-center gap-3">
+                        <span>@ticket.Price.ToString("C")</span>
+
+                        @if (downloadOrderId != null)
+                        {
+                            <a asp-controller="Tickets"
+                               asp-action="Download"
+                               asp-route-orderId="@downloadOrderId"
+                               asp-route-ticketCode="@ticket.TicketCode"
+                               class="btn btn-sm btn-outline-primary"
+                               title="Download ticket (PDF)">
+                                <i class="bi bi-file-earmark-pdf"></i>
+                            </a>
+                        }
+                    </div>
 
                 </li>
             }

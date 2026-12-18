@@ -2,6 +2,7 @@
 using CinemaBookingSystem.Models.Entities;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using System.Reflection.Emit;
 
 namespace CinemaBookingSystem.Data
 {
@@ -129,6 +130,14 @@ namespace CinemaBookingSystem.Data
                 .HasIndex(oi => new { oi.ScreeningId, oi.SeatId })
                 .IsUnique()
                 .HasFilter("\"IsActive\" = true");
+
+            builder.Entity<OrderItem>()
+                .Property(oi => oi.TicketCode)
+                .HasDefaultValueSql("gen_random_uuid()");
+
+            builder.Entity<OrderItem>()
+                .HasIndex(oi => oi.TicketCode)
+                .IsUnique();
         }
 
         // SeatHold configuration

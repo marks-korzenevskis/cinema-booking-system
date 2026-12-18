@@ -229,11 +229,19 @@ namespace CinemaBookingSystem.Data.Migrations
                     b.Property<int>("SeatId")
                         .HasColumnType("integer");
 
+                    b.Property<Guid>("TicketCode")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
                     b.HasKey("Id");
 
                     b.HasIndex("OrderId");
 
                     b.HasIndex("SeatId");
+
+                    b.HasIndex("TicketCode")
+                        .IsUnique();
 
                     b.HasIndex("ScreeningId", "SeatId")
                         .IsUnique()

@@ -3,6 +3,7 @@ using CinemaBookingSystem.Models.Entities;
 using CinemaBookingSystem.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using QuestPDF.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,6 +28,10 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<SeatHoldService>();
 builder.Services.AddScoped<CheckoutService>();
 builder.Services.AddScoped<OrderService>();
+
+QuestPDF.Settings.License = LicenseType.Community;
+
+builder.Services.AddScoped<TicketPdfService>();
 
 builder.Services.ConfigureApplicationCookie(options =>
 {

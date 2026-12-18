@@ -3,6 +3,7 @@
 
 @{
     ViewData["Title"] = $"Order #{Model.OrderId}";
+    ViewData["DownloadOrderId"] = Model.Status == OrderStatus.Paid ? Model.OrderId : null;
 
     var badgeClass = Model.Status switch
     {
@@ -95,7 +96,20 @@
             }
 
             <!-- Tickets -->
-            <h5 class="mb-3">Tickets</h5>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Tickets</h5>
+
+                @if (Model.Status == OrderStatus.Paid)
+                {
+                    <a asp-controller="Tickets"
+                       asp-action="Download"
+                       asp-route-orderId="@Model.OrderId"
+                       class="btn btn-sm btn-primary">
+                        <i class="bi bi-file-earmark-pdf me-1"></i>
+                        Download tickets (PDF)
+                    </a>
+                }
+            </div>
 
             <partial name="_OrderTickets" model="Model.Screenings" />
 

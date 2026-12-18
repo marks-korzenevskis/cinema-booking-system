@@ -25,5 +25,7 @@ namespace CinemaBookingSystem.Models.Entities
         public Screening Screening { get; set; } = null!;
 
         public Seat Seat { get; set; } = null!;
+
+        public Guid TicketCode { get; set; }
     }
 }
