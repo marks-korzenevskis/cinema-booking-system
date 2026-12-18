@@ -299,17 +299,33 @@
                         <thead>
                             <tr>
                                 <th scope="col">Movie</th>
-                                <th scope="col">Hall</th>
                                 <th scope="col">Starts</th>
+                                <th scope="col" style="min-width: 140px;">Seats</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach (var screening in Model.UpcomingScreeningsList)
                             {
                                 <tr>
-                                    <td class="fw-semibold">@screening.MovieTitle</td>
-                                    <td>@screening.HallName</td>
+                                    <td>
+                                        <div class="fw-semibold">@screening.MovieTitle</div>
+                                        <small class="text-muted">@screening.HallName</small>
+                                    </td>
                                     <td>@screening.StartTime.ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td>
+                                        <small class="text-muted">
+                                            @screening.SoldSeats / @screening.TotalSeats sold
+                                        </small>
+                                        <div class="progress mt-1" style="height: 6px;">
+                                            <div class="progress-bar"
+                                                 role="progressbar"
+                                                 style="width: @screening.OccupancyPercent%"
+                                                 aria-valuenow="@screening.OccupancyPercent"
+                                                 aria-valuemin="0"
+                                                 aria-valuemax="100">
+                                            </div>
+                                        </div>
+                                    </td>
                                 </tr>
                             }
                         </tbody>

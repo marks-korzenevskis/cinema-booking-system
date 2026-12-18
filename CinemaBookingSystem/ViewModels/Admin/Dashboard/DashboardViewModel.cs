@@ -28,6 +28,10 @@ namespace CinemaBookingSystem.ViewModels.Admin.Dashboard
         public string MovieTitle { get; set; } = string.Empty;
         public string HallName { get; set; } = string.Empty;
         public DateTime StartTime { get; set; }   // Riga time
+        public int SoldSeats { get; set; }
+        public int TotalSeats { get; set; }
+        public int OccupancyPercent =>
+            TotalSeats == 0 ? 0 : SoldSeats * 100 / TotalSeats;
     }
     public class DashboardTopMovieViewModel
     {

@@ -95,7 +95,9 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
                 {
                     MovieTitle = s.Movie.Title,
                     HallName = s.CinemaHall.Name,
-                    s.StartTime
+                    s.StartTime,
+                    SoldSeats = s.OrderItems.Count(oi => oi.Order.Status == OrderStatus.Paid),
+                    TotalSeats = s.CinemaHall.Seats.Count(seat => seat.IsActive)
                 })
                 .ToListAsync();
 
@@ -104,7 +106,9 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
                 {
                     MovieTitle = s.MovieTitle,
                     HallName = s.HallName,
-                    StartTime = RigaTime.FromUtc(s.StartTime)
+                    StartTime = RigaTime.FromUtc(s.StartTime),
+                    SoldSeats = s.SoldSeats,
+                    TotalSeats = s.TotalSeats
                 })
                 .ToList();
 
