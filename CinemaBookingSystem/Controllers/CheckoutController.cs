@@ -10,13 +10,16 @@ namespace CinemaBookingSystem.Controllers
     {
         private readonly SeatHoldService _seatHoldService;
         private readonly CheckoutService _checkoutService;
+        private readonly OrderService _orderService;
 
         public CheckoutController(
             SeatHoldService seatHoldService,
-            CheckoutService checkoutService)
+            CheckoutService checkoutService,
+            OrderService orderService)
         {
             _seatHoldService = seatHoldService;
             _checkoutService = checkoutService;
+            _orderService = orderService;
         }
 
         public async Task<IActionResult> Index()
@@ -59,7 +62,7 @@ namespace CinemaBookingSystem.Controllers
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
-            var viewModel = await _checkoutService.GetConfirmationAsync(userId, id);
+            var viewModel = await _orderService.GetOrderAsync(userId, id);
 
             if (viewModel == null)
             {

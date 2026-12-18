@@ -78,10 +78,6 @@
                             {
                                 var firstName = User.FindFirstValue(ClaimTypes.GivenName);
 
-                                <span class="text-secondary me-2">
-                                    Hello, @firstName
-                                </span>
-
                                 @if (User.IsInRole("Admin"))
                                 {
                                     <a asp-area="Admin"
@@ -94,6 +90,16 @@
                                 } 
                                 else
                                 {
+                                    <a asp-controller="Profile"
+                                       asp-action="Index"
+                                       class="profile-link d-flex align-items-center gap-2 text-secondary rounded-3 px-3 py-1 me-2"
+                                       title="My profile">
+                                        <i class="bi bi-person-circle fs-3 text-primary"></i>
+                                        <span>
+                                            <strong class="text-light">@firstName</strong>
+                                        </span>
+                                    </a>
+
                                     @await Component.InvokeAsync("CartBadge")
                                 }
 
