@@ -9,5 +9,7 @@ namespace CinemaBookingSystem.ViewModels.Checkout
         public SeatType SeatType { get; set; }
 
         public decimal Price { get; set; }
+
+        public Guid TicketCode { get; set; }
     }
 }

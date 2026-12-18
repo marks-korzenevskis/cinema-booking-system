@@ -46,6 +46,7 @@ namespace CinemaBookingSystem.Services
                         CinemaHallName = oi.Screening.CinemaHall.Name,
                         oi.Screening.StartTime,
                         oi.Screening.EndTime,
+                        oi.TicketCode,
                         oi.Seat.RowNumber,
                         oi.Seat.SeatNumber,
                         oi.Seat.SeatType,
