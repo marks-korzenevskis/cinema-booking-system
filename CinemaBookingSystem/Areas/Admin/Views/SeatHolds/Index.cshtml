@@ -1,0 +1,117 @@
+﻿@model IEnumerable<CinemaBookingSystem.ViewModels.Admin.SeatHolds.SeatHoldListItemViewModel>
+@using CinemaBookingSystem.Models.Entities
+
+@{
+    ViewData["Title"] = "Seat Holds";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Seat Holds</h2>
+        <p class="text-muted mb-0">
+            Temporary seat holds that make up customer carts.
+        </p>
+    </div>
+
+    <form asp-area="Admin"
+          asp-controller="SeatHolds"
+          asp-action="CleanExpired"
+          method="post">
+        <button type="submit" class="btn btn-outline-primary">
+            <i class="bi bi-trash3 me-1"></i>
+            Clean expired
+        </button>
+    </form>
+</div>
+
+<div class="cinema-surface rounded-3 shadow-sm p-3">
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle cinema-table">
+
+            <thead>
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Customer</th>
+                    <th scope="col">Screening</th>
+                    <th scope="col">Seat</th>
+                    <th scope="col">Expires</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="text-end">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (Model.Any())
+                {
+                    @foreach (var hold in Model)
+                    {
+                        <tr>
+                            <td>@hold.Id</td>
+
+                            <td>@hold.CustomerName</td>
+
+                            <td>
+                                <div class="fw-semibold">@hold.MovieTitle</div>
+                                <div class="text-muted small">
+                                    @hold.ScreeningStart.ToString("dd.MM.yyyy HH:mm")
+                                </div>
+                            </td>
+
+                            <td>
+                                @hold.SeatLabel
+                                <span class="badge @(hold.SeatType == SeatType.VIP ? "bg-warning text-dark" : "bg-primary") ms-1">
+                                    @hold.SeatType
+                                </span>
+                            </td>
+
+                            <td>@hold.ExpiresAt.ToString("dd.MM.yyyy HH:mm:ss")</td>
+
+                            <td>
+                                @if (hold.IsExpired)
+                                {
+                                    <span class="badge bg-secondary">Expired</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success">Active</span>
+                                }
+                            </td>
+
+                            <td class="text-end">
+                                <form asp-area="Admin"
+                                      asp-controller="SeatHolds"
+                                      asp-action="Release"
+                                      asp-route-id="@hold.Id"
+                                      method="post"
+                                      class="d-inline">
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-danger"
+                                            title="Release">
+                                        <i class="bi bi-unlock"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" class="text-center py-5">
+                            <i class="bi bi-lock fs-1 text-muted"></i>
+
+                            <h6 class="mt-3">No seat holds found</h6>
+
+                            <p class="text-muted small mb-0">
+                                Seats appear here while customers keep them in their carts.
+                            </p>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+
+        </table>
+    </div>
+
+</div>

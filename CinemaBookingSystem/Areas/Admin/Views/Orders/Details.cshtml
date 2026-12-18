@@ -1,0 +1,174 @@
+﻿@model CinemaBookingSystem.ViewModels.Admin.Orders.OrderDetailsViewModel
+@using CinemaBookingSystem.Models.Entities
+
+@{
+    ViewData["Title"] = $"Order #{Model.Order.OrderId}";
+
+    var badgeClass = Model.Order.Status switch
+    {
+        OrderStatus.Paid => "bg-success",
+        OrderStatus.Failed => "bg-danger",
+        _ => "bg-secondary"
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Order #@Model.Order.OrderId</h2>
+        <p class="text-muted mb-0">
+            Placed on @Model.Order.OrderDate.ToString("dd.MM.yyyy HH:mm")
+        </p>
+    </div>
+
+    <a asp-area="Admin"
+       asp-controller="Orders"
+       asp-action="Index"
+       class="btn btn-outline-primary">
+        <i class="bi bi-arrow-left me-1"></i>
+        Back to orders
+    </a>
+</div>
+
+<div class="row g-4">
+
+    <div class="col-lg-4">
+
+        <!-- Order -->
+        <div class="cinema-surface rounded-3 shadow-sm p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Order</h5>
+                <span class="badge @badgeClass">@Model.Order.Status</span>
+            </div>
+
+            <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted">Seats</span>
+                <span>@Model.Order.Screenings.Sum(s => s.Tickets.Count)</span>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="text-muted">Total</span>
+                <strong class="text-primary fs-5">
+                    @Model.Order.TotalAmount.ToString("0.00") €
+                </strong>
+            </div>
+            @if (Model.Order.Status == OrderStatus.Paid)
+            {
+                <hr />
+
+                <button type="button"
+                        class="btn btn-outline-danger w-100"
+                        data-bs-toggle="modal"
+                        data-bs-target="#cancelOrderModal">
+                    <i class="bi bi-x-circle me-1"></i>
+                    Cancel order
+                </button>
+            }
+        </div>
+
+        <!-- Customer -->
+        <div class="cinema-surface rounded-3 shadow-sm p-4 mb-4">
+            <h5 class="mb-3">Customer</h5>
+
+            <div class="fw-semibold">@Model.CustomerName</div>
+            <div class="text-muted small">@Model.CustomerEmail</div>
+        </div>
+
+        <!-- Payment -->
+        <div class="cinema-surface rounded-3 shadow-sm p-4">
+            <h5 class="mb-3">Payment</h5>
+
+            @if (Model.Payment == null)
+            {
+                <p class="text-muted mb-0">No payment record.</p>
+            }
+            else
+            {
+                var payment = Model.Payment;
+
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="fw-semibold">
+                        @payment.Amount.ToString("0.00") € · @payment.Method
+                    </span>
+
+                    <span class="badge @(payment.Status == PaymentStatus.Succeeded ? "bg-success" : payment.Status == PaymentStatus.Failed ? "bg-danger" : "bg-secondary")">
+                        @payment.Status
+                    </span>
+                </div>
+
+                <div class="text-muted small text-break">
+                    @(payment.TransactionReference ?? "No reference")
+                </div>
+
+                <div class="text-muted small">
+                    Created @payment.CreatedAt.ToString("dd.MM.yyyy HH:mm")
+                    @if (payment.ProcessedAt != null)
+                    {
+                        <span>
+                            · processed @payment.ProcessedAt.Value.ToString("dd.MM.yyyy HH:mm")
+                        </span>
+                    }
+                </div>
+            }
+        </div>
+
+    </div>
+
+    <!-- Tickets -->
+    <div class="col-lg-8">
+        <h5 class="mb-3">Tickets</h5>
+
+        <partial name="_OrderTickets" model="Model.Order.Screenings" />
+    </div>
+
+</div>
+
+@if (Model.Order.Status == OrderStatus.Paid)
+{
+    <!-- Cancel confirmation -->
+    <div class="modal fade"
+         id="cancelOrderModal"
+         tabindex="-1"
+         aria-labelledby="cancelOrderModalLabel"
+         aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-body-tertiary">
+
+                <div class="modal-header">
+                    <h5 class="modal-title" id="cancelOrderModalLabel">
+                        Cancel order #@Model.Order.OrderId?
+                    </h5>
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    The order of @Model.CustomerName will be marked as
+                    cancelled and its seats will be released. The order and
+                    payment history is kept and no refund is made.
+                    This cannot be undone.
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button"
+                            class="btn btn-outline-primary"
+                            data-bs-dismiss="modal">
+                        Keep order
+                    </button>
+
+                    <form asp-area="Admin"
+                          asp-controller="Orders"
+                          asp-action="Cancel"
+                          asp-route-id="@Model.Order.OrderId"
+                          method="post">
+                        <button type="submit" class="btn btn-danger">
+                            Yes, cancel order
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+}
