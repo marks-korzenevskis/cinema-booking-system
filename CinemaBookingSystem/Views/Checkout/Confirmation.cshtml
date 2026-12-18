@@ -3,6 +3,7 @@
 
 @{
     ViewData["Title"] = "Order Confirmation";
+    ViewData["DownloadOrderId"] = Model.OrderId;
 }
 
 <div class="container py-4">
@@ -45,7 +46,17 @@
             </div>
 
             <!-- Tickets -->
-            <h5 class="mb-3">Your tickets</h5>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Your tickets</h5>
+
+                <a asp-controller="Tickets"
+                   asp-action="Download"
+                   asp-route-orderId="@Model.OrderId"
+                   class="btn btn-sm btn-primary">
+                    <i class="bi bi-file-earmark-pdf me-1"></i>
+                    Download tickets (PDF)
+                </a>
+            </div>
 
             <partial name="_OrderTickets" model="Model.Screenings" />
 
