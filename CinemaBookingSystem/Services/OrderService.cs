@@ -88,6 +88,7 @@ namespace CinemaBookingSystem.Services
                                 .ThenBy(i => i.SeatNumber)
                                 .Select(i => new ConfirmationTicketViewModel
                                 {
+                                    TicketCode = i.TicketCode,
                                     SeatLabel = $"{i.RowNumber}{i.SeatNumber}",
                                     SeatType = i.SeatType,
                                     Price = i.Price
