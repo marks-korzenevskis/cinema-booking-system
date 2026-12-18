@@ -7,5 +7,7 @@
         public int PaidOrders { get; set; }
         public decimal TotalRevenue { get; set; }
         public int TotalUsers { get; set; }
+        public List<string> RevenueLabels { get; set; } = new();
+        public List<decimal> RevenueValues { get; set; } = new();
     }
 }

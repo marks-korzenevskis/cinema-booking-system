@@ -71,6 +71,20 @@
 
 </div>
 
+<!-- Revenue chart -->
+<div class="cinema-surface shadow-sm rounded-3 p-3 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h5 class="fw-bold mb-0">Revenue</h5>
+            <small class="text-muted">Last 30 days, paid orders only</small>
+        </div>
+    </div>
+
+    <div style="height: 300px;">
+        <canvas id="revenueChart"></canvas>
+    </div>
+</div>
+
 <!-- Quick Actions -->
 <div class="mb-4">
     <h5 class="fw-bold mb-3">Quick Actions</h5>
@@ -190,3 +204,41 @@
     </div>
 
 </div>
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script>
+        const css = getComputedStyle(document.documentElement);
+        const primary = css.getPropertyValue('--cinema-primary').trim();
+        const textColor = css.getPropertyValue('--cinema-text').trim();
+
+        new Chart(document.getElementById('revenueChart'), {
+            type: 'bar',
+            data: {
+                labels: @Json.Serialize(Model.RevenueLabels),
+                datasets: [{
+                    label: 'Revenue (€)',
+                    data: @Json.Serialize(Model.RevenueValues),
+                    backgroundColor: primary,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: textColor },
+                        grid: { display: false }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ticks: { color: textColor },
+                        grid: { color: 'rgba(255, 255, 255, 0.08)' }
+                    }
+                }
+            }
+        });
+    </script>
+}

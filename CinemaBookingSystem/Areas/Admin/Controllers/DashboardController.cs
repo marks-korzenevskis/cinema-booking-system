@@ -1,5 +1,6 @@
 ﻿using CinemaBookingSystem.Data;
 using CinemaBookingSystem.Models.Entities;
+using CinemaBookingSystem.Services;
 using CinemaBookingSystem.ViewModels.Admin.Dashboard;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -38,6 +39,27 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
 
                 TotalUsers = await _context.Users.CountAsync()
             };
+
+            const int chartDays = 30;
+            var today = RigaTime.FromUtc(now).Date;
+            var firstDay = today.AddDays(-(chartDays - 1));
+
+            var paidOrders = await _context.Orders
+                .Where(o => o.Status == OrderStatus.Paid
+                            && o.OrderDate >= now.AddDays(-(chartDays + 1)))
+                .Select(o => new { o.OrderDate, o.TotalAmount })
+                .ToListAsync();
+
+            var revenueByDay = paidOrders
+                .GroupBy(o => RigaTime.FromUtc(o.OrderDate).Date)
+                .ToDictionary(g => g.Key, g => g.Sum(o => o.TotalAmount));
+
+            for (var i = 0; i < chartDays; i++)
+            {
+                var day = firstDay.AddDays(i);
+                model.RevenueLabels.Add(day.ToString("dd.MM"));
+                model.RevenueValues.Add(revenueByDay.TryGetValue(day, out var sum) ? sum : 0);
+            }
 
             return View(model);
         }
