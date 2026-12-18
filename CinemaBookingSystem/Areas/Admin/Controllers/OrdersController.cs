@@ -99,5 +99,28 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
                 Payment = extra.Payment
             });
         }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Cancel(int id)
+        {
+            var result = await _orderService.CancelOrderAsAdminAsync(id);
+
+            if (result.NotFound)
+            {
+                return NotFound();
+            }
+
+            if (result.Success)
+            {
+                TempData["SuccessMessage"] =
+                    "Order cancelled. The seats have been released.";
+            }
+            else
+            {
+                TempData["ErrorMessage"] = result.Error;
+            }
+
+            return RedirectToAction(nameof(Details), new { id });
+        }
     }
 }

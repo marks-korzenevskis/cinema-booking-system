@@ -51,6 +51,18 @@
                     @Model.Order.TotalAmount.ToString("0.00") €
                 </strong>
             </div>
+            @if (Model.Order.Status == OrderStatus.Paid)
+            {
+                <hr />
+
+                <button type="button"
+                        class="btn btn-outline-danger w-100"
+                        data-bs-toggle="modal"
+                        data-bs-target="#cancelOrderModal">
+                    <i class="bi bi-x-circle me-1"></i>
+                    Cancel order
+                </button>
+            }
         </div>
 
         <!-- Customer -->
@@ -109,3 +121,54 @@
     </div>
 
 </div>
+
+@if (Model.Order.Status == OrderStatus.Paid)
+{
+    <!-- Cancel confirmation -->
+    <div class="modal fade"
+         id="cancelOrderModal"
+         tabindex="-1"
+         aria-labelledby="cancelOrderModalLabel"
+         aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-body-tertiary">
+
+                <div class="modal-header">
+                    <h5 class="modal-title" id="cancelOrderModalLabel">
+                        Cancel order #@Model.Order.OrderId?
+                    </h5>
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    The order of @Model.CustomerName will be marked as
+                    cancelled and its seats will be released. The order and
+                    payment history is kept and no refund is made.
+                    This cannot be undone.
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button"
+                            class="btn btn-outline-primary"
+                            data-bs-dismiss="modal">
+                        Keep order
+                    </button>
+
+                    <form asp-area="Admin"
+                          asp-controller="Orders"
+                          asp-action="Cancel"
+                          asp-route-id="@Model.Order.OrderId"
+                          method="post">
+                        <button type="submit" class="btn btn-danger">
+                            Yes, cancel order
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+}
