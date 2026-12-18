@@ -142,6 +142,35 @@ namespace CinemaBookingSystem.Services
                     "hours before the screening.");
             }
 
+            return await CancelPaidOrderAsync(orderId);
+        }
+        public async Task<OrderResult> CancelOrderAsAdminAsync(int orderId)
+        {
+            var status = await _context.Orders
+                .AsNoTracking()
+                .Where(o => o.Id == orderId)
+                .Select(o => (OrderStatus?)o.Status)
+                .FirstOrDefaultAsync();
+
+            if (status == null)
+            {
+                return OrderResult.Missing();
+            }
+
+            // The administrator is not bound by the cancellation cutoff,
+            // but only a paid order can be cancelled.
+            if (status != OrderStatus.Paid)
+            {
+                return OrderResult.Fail("Only paid orders can be cancelled.");
+            }
+
+            return await CancelPaidOrderAsync(orderId);
+        }
+
+        // Shared by the customer and the administrator. The caller has already
+        // checked who may cancel the order and whether the rules allow it.
+        private async Task<OrderResult> CancelPaidOrderAsync(int orderId)
+        {
             await using var transaction =
                 await _context.Database.BeginTransactionAsync();
 
@@ -150,7 +179,6 @@ namespace CinemaBookingSystem.Services
             var updatedOrders = await _context.Orders
                 .Where(o =>
                     o.Id == orderId &&
-                    o.UserId == userId &&
                     o.Status == OrderStatus.Paid)
                 .ExecuteUpdateAsync(setters => setters
                     .SetProperty(o => o.Status, OrderStatus.Cancelled));
