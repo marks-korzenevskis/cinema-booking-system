@@ -93,7 +93,7 @@
     </div>
 
     <!-- Seat Layout -->
-    <div class="cinema-surface rounded-3 shadow-sm p-4 mb-4 border">
+    <div class="cinema-surface rounded-3 shadow-sm p-3 p-sm-4 mb-4 border">
 
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h5 class="mb-0">Seat Layout</h5>
@@ -111,50 +111,56 @@
     </div>
 
     <!-- Seats -->
-    <div style="overflow-x: auto;">
-        <div class="d-flex flex-column align-items-center gap-3"
-             style="min-width: max-content;">
+        @{
+            var seatsPerRow = Model.Rows.Any()
+                ? Model.Rows.Max(r => r.Seats.Count)
+                : 1;
+        }
 
-            @foreach (var row in Model.Rows)
-            {
-                <div class="d-flex justify-content-center gap-2">
+        <!-- Seats -->
+        <div class="seat-map" style="--seats-per-row: @seatsPerRow;">
+            <div class="seat-map-inner d-flex flex-column align-items-center gap-2 gap-sm-3">
 
-                    @foreach (var seat in row.Seats)
-                    {
-                        var isInCart = seat.Status == SeatStatus.HeldByCurrentUser;
-                        var isInactive = seat.Status != SeatStatus.Available;
+                @foreach (var row in Model.Rows)
+                {
+                    <div class="seat-row">
 
-                        var seatColor = isInCart
-                            ? "seat-in-cart"
-                            : isInactive
-                                ? "bg-secondary text-white"
-                                : seat.SeatType == SeatType.VIP
-                                    ? "bg-warning text-dark"
-                                    : "bg-primary text-white";
+                        @foreach (var seat in row.Seats)
+                        {
+                            var isInCart = seat.Status == SeatStatus.HeldByCurrentUser;
+                            var isInactive = seat.Status != SeatStatus.Available;
 
-                        <button type="button"
-                                class="seat-button @seatColor border-0 rounded-2 d-flex align-items-center justify-content-center"
-                                style="width: 48px; height: 38px; flex-shrink: 0;"
-                                data-seat-id="@seat.Id"
-                                data-seat-number="@row.RowNumber@seat.SeatNumber"
-                                data-seat-type="@seat.SeatType"
-                                data-price="@((seat.SeatType == SeatType.VIP
-                                    ? Model.VipPrice
-                                    : Model.StandardPrice).ToString(System.Globalization.CultureInfo.InvariantCulture))"
-                                title="@(isInCart ? "In your cart" : null)"
-                                disabled="@isInactive">
+                            var seatColor = isInCart
+                                ? "seat-in-cart"
+                                : isInactive
+                                    ? "bg-secondary text-white"
+                                    : seat.SeatType == SeatType.VIP
+                                        ? "bg-warning text-dark"
+                                        : "bg-primary text-white";
 
-                            <span class="small fw-semibold">
-                                @row.RowNumber@seat.SeatNumber
-                            </span>
+                            <button type="button"
+                                    class="seat-button @seatColor border-0 rounded-2 d-flex align-items-center justify-content-center"
+                                    data-seat-id="@seat.Id"
+                                    data-seat-number="@row.RowNumber@seat.SeatNumber"
+                                    data-seat-type="@seat.SeatType"
+                                    data-price="@((seat.SeatType == SeatType.VIP
+                                        ? Model.VipPrice
+                                        : Model.StandardPrice).ToString(System.Globalization.CultureInfo.InvariantCulture))"
+                                    title="@(isInCart ? "In your cart" : null)"
+                                    disabled="@isInactive">
 
-                        </button>
-                    }
+                                <span class="fw-semibold">
+                                    @row.RowNumber@seat.SeatNumber
+                                </span>
 
-                </div>
-            }
+                            </button>
+                        }
+
+                    </div>
+                }
+
+            </div>
         </div>
-    </div>
 
     <!-- Legend -->
     <div class="d-flex flex-wrap justify-content-center gap-4 mt-4 pt-3 border-top">

@@ -399,11 +399,39 @@ a {
     --bs-pagination-focus-box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.25);
 }
 
+/* Seat map: seats shrink to fit the available width; scrolling is only a fallback */
+.seat-map {
+    --seat-gap: 4px;
+    --seat-w: clamp( 24px, calc((100cqw - (var(--seats-per-row) - 1) * var(--seat-gap)) / var(--seats-per-row)), 48px );
+    container-type: inline-size;
+    overflow-x: auto;
+}
+
+.seat-map-inner {
+    min-width: max-content;
+}
+
+.seat-row {
+    display: flex;
+    justify-content: center;
+    gap: var(--seat-gap);
+}
+
+@media (min-width: 576px) {
+    .seat-map {
+        --seat-gap: 8px;
+    }
+}
+
 /* Seat Buttons */
 .seat-button {
     border: 1px solid transparent !important;
     transition: box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
     cursor: pointer;
+    width: var(--seat-w);
+    aspect-ratio: 1;
+    flex-shrink: 0;
+    font-size: clamp(0.62rem, calc(var(--seat-w) * 0.3), 0.875rem);
 }
 
     /* Hover */
@@ -536,5 +564,11 @@ a {
 @media (prefers-reduced-motion: reduce) {
     .hero-float {
         animation: none;
+    }
+}
+
+@media (min-width: 576px) {
+    .seat-button {
+        aspect-ratio: 48 / 38; /* On big screens */
     }
 }
