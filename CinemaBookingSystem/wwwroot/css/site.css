@@ -425,6 +425,18 @@ a {
         opacity: 0.65;
     }
 
+/* Seat held by the current user (in cart) */
+.seat-in-cart {
+    background-color: rgba(var(--bs-primary-rgb), 0.25) !important;
+    border: 1px dashed var(--cinema-primary) !important;
+    color: var(--cinema-primary-light) !important;
+}
+
+.seat-button.seat-in-cart:disabled {
+    opacity: 1; /* citādi .seat-button:disabled to padara blāvu */
+    cursor: default;
+}
+
 /* Cart seat list toggle */
 .cart-toggle[aria-expanded="true"] .when-collapsed,
 .cart-toggle[aria-expanded="false"] .when-expanded {

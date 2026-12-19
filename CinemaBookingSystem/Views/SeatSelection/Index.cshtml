@@ -121,13 +121,16 @@
 
                     @foreach (var seat in row.Seats)
                     {
+                        var isInCart = seat.Status == SeatStatus.HeldByCurrentUser;
                         var isInactive = seat.Status != SeatStatus.Available;
 
-                        var seatColor = isInactive
-                            ? "bg-secondary text-white"
-                            : seat.SeatType == SeatType.VIP
-                                ? "bg-warning text-dark"
-                                : "bg-primary text-white";
+                        var seatColor = isInCart
+                            ? "seat-in-cart"
+                            : isInactive
+                                ? "bg-secondary text-white"
+                                : seat.SeatType == SeatType.VIP
+                                    ? "bg-warning text-dark"
+                                    : "bg-primary text-white";
 
                         <button type="button"
                                 class="seat-button @seatColor border-0 rounded-2 d-flex align-items-center justify-content-center"
@@ -138,6 +141,7 @@
                                 data-price="@((seat.SeatType == SeatType.VIP
                                     ? Model.VipPrice
                                     : Model.StandardPrice).ToString(System.Globalization.CultureInfo.InvariantCulture))"
+                                title="@(isInCart ? "In your cart" : null)"
                                 disabled="@isInactive">
 
                             <span class="small fw-semibold">
@@ -171,6 +175,12 @@
             <span class="bg-secondary rounded-2"
                   style="width: 20px; height: 20px;"></span>
             <small class="text-secondary">Unavailable</small>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+            <span class="seat-in-cart rounded-2 d-inline-block"
+                  style="width: 20px; height: 20px;"></span>
+            <small class="text-secondary">In your cart</small>
         </div>
 
     </div>
