@@ -1,6 +1,6 @@
 ﻿@model IEnumerable<CinemaBookingSystem.Models.Entities.Seat>
 
-<div class="cinema-surface rounded-3 shadow-sm p-4 mb-4">
+<div class="cinema-surface rounded-3 shadow-sm p-3 p-sm-4 mb-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h5 class="mb-0">Seat Layout</h5>
         <span class="text-secondary small">
@@ -10,6 +10,10 @@
 
     @if (Model.Any())
     {
+        var seatsPerRow = Model
+            .GroupBy(s => s.RowNumber)
+            .Max(g => g.Count());
+
         <!-- Screen -->
         <div class="d-flex justify-content-center mb-5">
             <div class="bg-body-tertiary border rounded-3 text-center py-2 w-75">
@@ -19,15 +23,14 @@
         </div>
 
         <!-- Seats -->
-        <div style="overflow-x: auto;">
-            <div class="d-flex flex-column align-items-center gap-3"
-                 style="min-width: max-content;">
+        <div class="seat-map" style="--seats-per-row: @seatsPerRow">
+            <div class="seat-map-inner d-flex flex-column align-items-center gap-2 gap-sm-3">
 
                 @foreach (var row in Model
                     .GroupBy(s => s.RowNumber)
                     .OrderBy(g => g.Key))
                 {
-                    <div class="d-flex justify-content-center gap-2">
+                    <div class="seat-row">
                         @foreach (var seat in row.OrderBy(s => s.SeatNumber))
                         {
                             string seatColor;
@@ -46,11 +49,8 @@
                                 seatColor = "bg-primary text-white";
                             }
 
-                            <div class="@seatColor rounded-2 d-flex align-items-center justify-content-center"
-                                 style="width: 48px; height: 38px; flex-shrink: 0;">
-                                <span class="small fw-semibold">
-                                    @seat.RowNumber@seat.SeatNumber
-                                </span>
+                            <div class="seat-button seat-static @seatColor rounded-2 d-flex align-items-center justify-content-center fw-semibold">
+                                @seat.RowNumber@seat.SeatNumber
                             </div>
                         }
                     </div>

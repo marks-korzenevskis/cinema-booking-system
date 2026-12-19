@@ -468,6 +468,11 @@ a {
         opacity: 0.65;
     }
 
+/* Non-interactive seat (admin seat layout): reuses the size, but no hover/click */
+.seat-static {
+    pointer-events: none;
+}
+
 /* Seat held by the current user (in cart) */
 .seat-in-cart {
     background-color: rgba(var(--bs-primary-rgb), 0.25) !important;
