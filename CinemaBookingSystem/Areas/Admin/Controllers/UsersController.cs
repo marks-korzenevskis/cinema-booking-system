@@ -95,7 +95,7 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
                     Id = o.Id,
                     OrderDate = RigaTime.FromUtc(o.OrderDate),
                     TotalAmount = o.TotalAmount,
-                    Status = o.Status.ToString()
+                    Status = o.Status
                 }).ToList()
             };
 
