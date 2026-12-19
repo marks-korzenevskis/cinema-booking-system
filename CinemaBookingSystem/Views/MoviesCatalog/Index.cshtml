@@ -326,36 +326,33 @@
                                             <div class="cinema-card h-100 rounded-3 overflow-hidden">
 
                                                 <!-- Movie Poster -->
-                                                <div class="ratio bg-dark position-relative"
-                                                style="--bs-aspect-ratio: 150%;">
+                                                <div class="position-relative">
 
-                                                    @if (!string.IsNullOrWhiteSpace(movie.PosterUrl))
+                                                    <div class="movie-poster">
+
+                                                        @if (!string.IsNullOrWhiteSpace(movie.PosterUrl))
                                                         {
                                                             <img src="@movie.PosterUrl"
-                                                            alt="@movie.Title"
-                                                            class="w-100 h-100 object-fit-contain" />
+                                                                 alt="@movie.Title"
+                                                                 class="w-100 h-100 object-fit-contain" />
                                                         }
                                                         else
                                                         {
-                                                            <div class="d-flex align-items-center justify-content-center cinema-surface">
+                                                            <div class="w-100 h-100 d-flex align-items-center justify-content-center">
                                                                 <i class="bi bi-film fs-1 text-muted"></i>
                                                             </div>
                                                         }
 
-                                                        @if (movie.HasUpcomingScreenings)
-                                                        {
-                                                            <div class="position-absolute top-0 start-0 w-100 h-100
-                                                            d-flex justify-content-end align-items-start p-2
-                                                            z-1">
-
-                                                                <span class="badge bg-success">
-                                                                    Now Showing
-                                                                </span>
-
-                                                            </div>
-                                                        }
-
                                                     </div>
+
+                                                    @if (movie.HasUpcomingScreenings)
+                                                    {
+                                                        <span class="badge bg-success position-absolute top-0 end-0 m-2">
+                                                            Now Showing
+                                                        </span>
+                                                    }
+
+                                                </div>
 
                                                     <!-- Movie Information -->
                                                     <div class="p-3">
