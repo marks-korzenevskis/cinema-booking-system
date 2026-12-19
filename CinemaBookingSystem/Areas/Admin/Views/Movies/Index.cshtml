@@ -48,20 +48,19 @@
                             <td>@movie.Id</td>
 
                             <td>
-                                @if (!string.IsNullOrWhiteSpace(movie.PosterUrl))
-                                {
-                                    <img src="@movie.PosterUrl"
-                                         alt="@movie.Title poster"
-                                         class="rounded"
-                                         style="width: 50px; height: 70px; object-fit: cover;" />
-                                }
-                                else
-                                {
-                                    <div class="d-flex align-items-center justify-content-center rounded bg-body-tertiary"
-                                         style="width: 50px; height: 70px;">
+                                <div class="movie-poster rounded overflow-hidden d-flex align-items-center justify-content-center"
+                                     style="width: 50px;">
+                                    @if (!string.IsNullOrWhiteSpace(movie.PosterUrl))
+                                    {
+                                        <img src="@movie.PosterUrl"
+                                             alt="@movie.Title poster"
+                                             class="w-100 h-100 object-fit-contain" />
+                                    }
+                                    else
+                                    {
                                         <i class="bi bi-film fs-4 text-muted"></i>
-                                    </div>
-                                }
+                                    }
+                                </div>
                             </td>
 
                             <td class="fw-semibold">
@@ -73,7 +72,7 @@
                                 {
                                     @foreach (var genre in movie.Genres)
                                     {
-                                        <span class="badge bg-secondary me-1 mb-1">
+                                        <span class="badge bg-primary me-1 mb-1">
                                             @genre.Name
                                         </span>
                                     }
