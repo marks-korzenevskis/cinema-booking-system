@@ -75,6 +75,7 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseRequestLocalization("en-IE");
 app.UseRouting();
 
 app.UseAuthentication();
