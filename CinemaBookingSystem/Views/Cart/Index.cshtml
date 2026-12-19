@@ -53,19 +53,18 @@
                         <div class="row g-3">
 
                             <div class="col-4 col-md-3">
-                                @if (!string.IsNullOrEmpty(group.PosterUrl))
-                                {
-                                    <img src="@group.PosterUrl"
-                                         alt="@group.MovieTitle poster"
-                                         class="img-fluid rounded-3 w-100" />
-                                }
-                                else
-                                {
-                                    <div class="rounded-3 border d-flex align-items-center justify-content-center h-100"
-                                         style="min-height: 120px;">
+                                <div class="movie-poster rounded-3 border overflow-hidden d-flex align-items-center justify-content-center">
+                                    @if (!string.IsNullOrEmpty(group.PosterUrl))
+                                    {
+                                        <img src="@group.PosterUrl"
+                                             alt="@group.MovieTitle poster"
+                                             class="w-100 h-100 object-fit-contain" />
+                                    }
+                                    else
+                                    {
                                         <i class="bi bi-film fs-1 text-muted"></i>
-                                    </div>
-                                }
+                                    }
+                                </div>
                             </div>
 
                             <div class="col-8 col-md-9">
