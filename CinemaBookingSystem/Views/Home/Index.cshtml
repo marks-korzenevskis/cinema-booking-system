@@ -3,9 +3,10 @@
     ViewData["Title"] = "Home";
 }
 
-<section class="py-5 my-lg-5">
-    <div class="row">
-        <div class="col-lg-8 col-xl-7">
+<section class="py-4 py-lg-5 my-lg-5">
+    <div class="row align-items-center gx-lg-5">
+
+        <div class="col-lg-6 text-center text-lg-start">
 
             <span class="hero-label mb-3 d-inline-block">
                 WELCOME TO CINEMA EXPERIENCE
@@ -20,18 +21,26 @@
                 and find your next cinema experience.
             </p>
 
-            <div class="d-flex flex-wrap gap-3">
-                <a href="#" class="btn btn-primary btn-lg">
+            <div class="d-grid gap-3 d-sm-flex justify-content-sm-center justify-content-lg-start">
+                <a asp-controller="MoviesCatalog" asp-action="Index" class="btn btn-primary btn-lg">
                     Explore Movies
                 </a>
 
-                <a href="#" class="btn btn-outline-light btn-lg">
+                <a asp-controller="Showtimes" asp-action="Index" class="btn btn-outline-light btn-lg">
                     View Screenings
                 </a>
             </div>
 
         </div>
-   </div>
+
+        <div class="col-lg-6 d-none d-lg-block">
+            <img src="~/images/hero-reel.webp"
+                 asp-append-version="true"
+                 alt=""
+                 class="img-fluid w-100 hero-float" />
+        </div>
+
+    </div>
 </section>
         
         <section class="py-5">
@@ -39,44 +48,54 @@
             <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center mb-4 gap-3">
 
                 <div>
-                    <h2 class="h2 fw-bold mb-1">Featured Movies</h2>
+                    <h2 class="h2 fw-bold mb-1">Now Showing</h2>
                     <p class="text-secondary mb-0">
-                        Discover movies worth watching
+                        Movies with upcoming screenings
                     </p>
                 </div>
 
-                <a href="#" class="text-primary-custom fw-semibold">
+                <a asp-controller="MoviesCatalog" asp-action="Index" class="text-primary-custom fw-semibold">
                     View all movies &rarr;
                 </a>
 
             </div>
             
-            @if (Model.FeaturedMovies.Any())
+            @if (Model.NowShowingMovies.Any())
             {
-                <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+                <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-4">
 
-                    @foreach (var movie in Model.FeaturedMovies)
+                    @foreach (var movie in Model.NowShowingMovies)
                 {
                 <div class="col">
                     <div class="card cinema-card h-100 overflow-hidden">
 
-                        <div class="movie-poster d-flex align-items-center justify-content-center">
-                            @if (!string.IsNullOrEmpty(movie.PosterUrl))
-                            {
-                                <img src="@movie.PosterUrl"
-                                     alt="@movie.Title"
-                                     class="w-100 h-100 object-fit-cover" />
-                            }
-                            else
-                            {
-                                <span>POSTER</span>
-                            }
-                        </div>
+                        <a asp-controller="MoviesCatalog"
+                           asp-action="Details"
+                           asp-route-id="@movie.Id"
+                           class="d-block">
+                           <div class="movie-poster d-flex align-items-center justify-content-center">
+                                @if (!string.IsNullOrEmpty(movie.PosterUrl))
+                                {
+                                    <img src="@movie.PosterUrl"
+                                         alt="@movie.Title"
+                                         class="w-100 h-100 object-fit-cover" />
+                                }
+                                else
+                                {
+                                    <span>POSTER</span>
+                                }
+                           </div>
+                        </a>
 
                         <div class="card-body d-flex flex-column">
 
                             <h5 class="card-title fw-semibold">
-                                @movie.Title
+                                <a asp-controller="MoviesCatalog"
+                                   asp-action="Details"
+                                   asp-route-id="@movie.Id"
+                                   class="text-reset text-decoration-none">
+                                    @movie.Title
+                                </a>
                             </h5>
 
                             <p class="card-text text-secondary mb-3">
@@ -84,12 +103,12 @@
                             </p>
 
                             <div class="mt-auto">
-                                @if (movie.HasUpcomingScreenings)
-                                {
-                                    <span class="badge text-bg-success">
-                                        Now Showing
-                                    </span>
-                                }
+                                <div class="mt-auto">
+                                    <small class="text-secondary">
+                                        <i class="bi bi-clock me-1 text-primary"></i>
+                                        Next: @movie.NextScreeningTime.ToString("dd MMM, HH:mm", System.Globalization.CultureInfo.InvariantCulture)
+                                    </small>
+                                </div>
                             </div>
 
                         </div>
@@ -101,114 +120,151 @@
             }
             else
             {
-                <div class="alert alert-secondary" role="alert">
-                    No movies are currently available.
+                <div class="position-relative">
+
+                    <!-- Ghost cards -->
+                    <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-4 opacity-25" aria-hidden="true">
+                        @for (var i = 0; i < 4; i++)
+                        {
+                            <div class="col @(i >= 2 ? "d-none d-xl-block" : "")">
+                                <div class="card cinema-card border-0 h-100 overflow-hidden">
+
+                                    <div class="movie-poster d-flex align-items-center justify-content-center">
+                                        <span>POSTER</span>
+                                    </div>
+
+                                    <div class="card-body placeholder-glow">
+                                        <span class="placeholder col-8 mb-2"></span>
+                                        <span class="placeholder col-5"></span>
+                                    </div>
+
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Message over the cards -->
+                    <div class="position-absolute top-50 start-50 translate-middle text-center w-100 px-3">
+                        <i class="bi bi-film fs-1 text-muted"></i>
+                        <h5 class="mt-3 mb-1">No movies are showing right now</h5>
+                        <p class="text-secondary small mb-0">
+                            New screenings will appear here soon.
+                        </p>
+                    </div>
+
                 </div>
             }
 
 
         </section>
 
-        <!-- Upcoming Section -->
-        <section class="py-5">
+<!-- How it works -->
+<section class="py-5">
 
-            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center mb-4 gap-3">
+    <div class="text-center mb-4">
+        <h2 class="h2 fw-bold mb-1">How it works</h2>
+        <p class="text-secondary mb-0">
+            Book your tickets in three simple steps
+        </p>
+    </div>
 
-                <div>
-                    <h2 class="h2 fw-bold mb-1">Upcoming Screenings</h2>
-                    <p class="text-secondary mb-0">
-                        Find your next movie experience
-                    </p>
-                </div>
+    <div class="row g-4">
 
-                <a href="#" class="text-primary-custom fw-semibold">
-                    View all screenings &rarr;
+        <div class="col-12 col-md-4">
+            <div class="cinema-surface border rounded-3 shadow-sm h-100 p-4 text-center">
+                <i class="bi bi-film display-5 text-primary"></i>
+                <h5 class="mt-3 mb-2">
+                    <span class="text-primary-custom">1.</span> Choose a movie
+                </h5>
+                <p class="text-secondary mb-0">
+                    Browse the catalog and pick a screening that suits you.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="cinema-surface border rounded-3 shadow-sm h-100 p-4 text-center">
+                <i class="bi bi-grid-3x3-gap display-5 text-primary"></i>
+                <h5 class="mt-3 mb-2">
+                    <span class="text-primary-custom">2.</span> Pick your seats
+                </h5>
+                <p class="text-secondary mb-0">
+                    Select seats on the hall map and add them to your cart.
+                    We hold them for you while you check out.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="cinema-surface border rounded-3 shadow-sm h-100 p-4 text-center">
+                <i class="bi bi-ticket-perforated display-5 text-primary"></i>
+                <h5 class="mt-3 mb-2">
+                    <span class="text-primary-custom">3.</span> Get your tickets
+                </h5>
+                <p class="text-secondary mb-0">
+                    Complete your order and download your tickets as PDF
+                    with a QR code.
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+       <!-- Call to action -->
+<section class="full-bleed cta-band py-5 mt-5">
+    <div class="container text-center py-3">
+
+        <span class="hero-label mb-3 d-inline-block">
+            YOUR NEXT MOVIE EXPERIENCE
+        </span>
+
+        <h2 class="display-5 fw-bold mb-3">
+            Ready for your next <span class="text-primary-custom">movie night?</span>
+        </h2>
+
+        @if (User.Identity?.IsAuthenticated != true)
+        {
+            <p class="text-secondary mb-4 mx-auto" style="max-width: 600px;">
+                Create a free account to book seats and keep all your tickets in one place.
+            </p>
+
+            <div class="d-grid gap-3 d-sm-flex justify-content-sm-center">
+                <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-lg px-4">
+                    Create account
                 </a>
-
+                <a asp-controller="Account" asp-action="Login" class="btn btn-outline-light btn-lg px-4">
+                    Log in
+                </a>
             </div>
+        }
+        else if (User.IsInRole("Admin"))
+        {
+            <p class="text-secondary mb-4 mx-auto" style="max-width: 600px;">
+                Manage movies, screenings and orders from the admin panel.
+            </p>
 
-            @if (Model.UpcomingScreenings.Any())
-            {
-            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
-
-                @foreach (var screening in Model.UpcomingScreenings)
-                {
-                    <div class="col">
-                        <div class="card cinema-card h-100 overflow-hidden">
-
-                            <div class="movie-poster d-flex align-items-center justify-content-center">
-                                @if (!string.IsNullOrEmpty(screening.PosterUrl))
-                                {
-                                    <img src="@screening.PosterUrl"
-                                         alt="@screening.MovieTitle"
-                                         class="w-100 h-100 object-fit-cover" />
-                                }
-                                else
-                                {
-                                    <span>POSTER</span>
-                                }
-                            </div>
-
-                            <div class="card-body d-flex flex-column">
-
-                                <h5 class="card-title fw-semibold">
-                                    @screening.MovieTitle
-                                </h5>
-
-                                <p class="card-text text-secondary mb-2">
-                                    @screening.StartTime.ToString("MMMM dd, yyyy · HH:mm")
-                                </p>
-
-                                <p class="card-text text-secondary mb-3">
-                                    @screening.CinemaHallName · @screening.StandardPrice.ToString("C")
-                                </p>
-
-                                <div class="mt-auto">
-                                    <a href="#" class="btn btn-primary w-100">
-                                        Book Tickets
-                                    </a>
-                                </div>
-
-                            </div>
-                        </div>
-                    </div>
-                }
-
-            </div>
+            <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="btn btn-primary btn-lg px-4">
+                Go to dashboard
+            </a>
         }
         else
         {
-            <div class="alert alert-secondary" role="alert">
-                No upcoming screenings are currently available.
+            <p class="text-secondary mb-4 mx-auto" style="max-width: 600px;">
+                Pick a screening, choose your seats and get your tickets in minutes.
+            </p>
+
+            <div class="d-grid gap-3 d-sm-flex justify-content-sm-center">
+                <a asp-controller="Showtimes" asp-action="Index" class="btn btn-primary btn-lg px-4">
+                    <i class="bi bi-ticket-perforated me-2"></i>
+                    Browse showtimes
+                </a>
+                <a asp-controller="Profile" asp-action="Index" class="btn btn-outline-light btn-lg px-4">
+                    My tickets
+                </a>
             </div>
         }
 
-        </section>
-
-        <!-- Reservation CTA Section -->
-        <section class="py-5 my-5">
-            <div class="card border-0 rounded-4 overflow-hidden">
-                <div class="card-body text-center py-5 px-4"
-                     style="background: linear-gradient(135deg, #211E2C, #332454);">
-
-                    <span class="hero-label mb-3 d-inline-block">
-                        YOUR NEXT MOVIE EXPERIENCE
-                    </span>
-
-                    <h2 class="display-5 fw-bold mb-3">
-                        Ready for your next <span class="text-primary-custom">movie night?</span>
-                    </h2>
-
-                    <p class="text-secondary mb-4 mx-auto" style="max-width: 600px;">
-                        Choose your favorite movie, find the perfect screening
-                        and reserve your seats today.
-                    </p>
-
-                    <a href="#" class="btn btn-primary btn-lg px-4">
-                        <i class="bi bi-ticket-perforated me-2"></i>
-                        Reserve Your Seats
-                    </a>
-
-                </div>
-            </div>
-        </section>
+    </div>
+</section>

@@ -1,6 +1,7 @@
 
 using CinemaBookingSystem.Data;
 using CinemaBookingSystem.Models;
+using CinemaBookingSystem.Services;
 using CinemaBookingSystem.ViewModels.Home;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -21,46 +22,41 @@ namespace CinemaBookingSystem.Controllers
         {
             var now = DateTime.UtcNow;
 
-            // Get 3 random active movies
-            var featuredMovies = await _context.Movies
+            // Active movies that have upcoming screenings, soonest first
+            var nowShowing = await _context.Movies
                 .AsNoTracking()
-                .Where(m => m.IsActive)
-                .OrderBy(m => EF.Functions.Random())
-                .Take(3)
-                .Select(m => new FeaturedMovieViewModel
+                .Where(m => m.IsActive &&
+                            m.Screenings.Any(s => s.IsActive && s.StartTime > now))
+                .OrderBy(m => m.Screenings
+                    .Where(s => s.IsActive && s.StartTime > now)
+                    .Min(s => s.StartTime))
+                .Take(4)
+                .Select(m => new
+                {
+                    m.Id,
+                    m.Title,
+                    m.PosterUrl,
+                    GenreNames = m.Genres.Select(g => g.Name).ToList(),
+                    NextScreening = m.Screenings
+                        .Where(s => s.IsActive && s.StartTime > now)
+                        .Min(s => s.StartTime)
+                })
+                .ToListAsync();
+
+            var nowShowingMovies = nowShowing
+                .Select(m => new NowShowingMovieViewModel
                 {
                     Id = m.Id,
                     Title = m.Title,
                     PosterUrl = m.PosterUrl,
-                    GenreNames = m.Genres
-                        .Select(g => g.Name)
-                        .ToList(),
-                    HasUpcomingScreenings = m.Screenings
-                        .Any(s => s.IsActive && s.StartTime > now)
+                    GenreNames = m.GenreNames,
+                    NextScreeningTime = RigaTime.FromUtc(m.NextScreening)
                 })
-                .ToListAsync();
-
-            // Get 3 nearest active screenings
-            var upcomingScreenings = await _context.Screenings
-                .AsNoTracking()
-                .Where(s => s.IsActive && s.StartTime > now)
-                .OrderBy(s => s.StartTime)
-                .Take(3)
-                .Select(s => new UpcomingScreeningViewModel
-                {
-                    Id = s.Id,
-                    MovieTitle = s.Movie.Title,
-                    PosterUrl = s.Movie.PosterUrl,
-                    StartTime = s.StartTime,
-                    CinemaHallName = s.CinemaHall.Name,
-                    StandardPrice = s.StandardPrice
-                })
-                .ToListAsync();
+                .ToList();
 
             var viewModel = new HomeViewModel
             {
-                FeaturedMovies = featuredMovies,
-                UpcomingScreenings = upcomingScreenings
+                NowShowingMovies = nowShowingMovies,
             };
 
             return View(viewModel);
