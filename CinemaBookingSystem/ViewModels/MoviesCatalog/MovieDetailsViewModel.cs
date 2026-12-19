@@ -26,5 +26,10 @@
         public string CinemaHallName { get; set; } = string.Empty;
         public decimal StandardPrice { get; set; }
         public decimal VipPrice { get; set; }
+        public int TotalSeats { get; set; }
+        public int AvailableSeats { get; set; }
+        public int TakenSeats => TotalSeats - AvailableSeats;
+        public int TakenPercent =>
+            TotalSeats == 0 ? 0 : TakenSeats * 100 / TotalSeats;
     }
 }

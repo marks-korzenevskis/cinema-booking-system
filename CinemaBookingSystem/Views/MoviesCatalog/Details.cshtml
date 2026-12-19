@@ -135,6 +135,23 @@
                                 <i class="bi bi-geo-alt text-primary me-1"></i>
                                 <span>@screening.CinemaHallName</span>
                             </div>
+                            <!-- Seat availability -->
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between small mb-1">
+                                    <span class="text-muted">Seats taken</span>
+                                    <span><strong>@screening.TakenSeats</strong> / @screening.TotalSeats</span>
+                                </div>
+
+                                <div class="progress" style="height: 6px;">
+                                    <div class="progress-bar"
+                                         role="progressbar"
+                                         style="width: @screening.TakenPercent%"
+                                         aria-valuenow="@screening.TakenPercent"
+                                         aria-valuemin="0"
+                                         aria-valuemax="100">
+                                    </div>
+                                </div>
+                            </div>
 
                             <hr class="my-2" />
 
@@ -151,13 +168,23 @@
 
                             <!-- Select Seats -->
                             <div class="mt-auto">
-                                <a asp-controller="SeatSelection"
-                                   asp-action="Index"
-                                   asp-route-screeningId="@screening.Id"
-                                   class="btn btn-primary w-100">
-                                    <i class="bi bi-grid-3x3 me-1"></i>
-                                    Select Seats
-                                </a>
+                                @if (screening.AvailableSeats > 0)
+                                {
+                                    <a asp-controller="SeatSelection"
+                                       asp-action="Index"
+                                       asp-route-screeningId="@screening.Id"
+                                       class="btn btn-primary w-100">
+                                        <i class="bi bi-grid-3x3 me-1"></i>
+                                        Select Seats
+                                    </a>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-secondary w-100" disabled>
+                                        <i class="bi bi-x-circle me-1"></i>
+                                        Sold Out
+                                    </button>
+                                }
                             </div>
 
                         </div>

@@ -1,4 +1,5 @@
 ﻿using CinemaBookingSystem.Data;
+using CinemaBookingSystem.Models.Entities;
 using CinemaBookingSystem.ViewModels.MovieCatalog;
 using CinemaBookingSystem.ViewModels.MoviesCatalog;
 using Microsoft.AspNetCore.Mvc;
@@ -219,7 +220,21 @@ namespace CinemaBookingSystem.Controllers
                                 s.EndTime, rigaTimeZone),
                             CinemaHallName = s.CinemaHall.Name,
                             StandardPrice = s.StandardPrice,
-                            VipPrice = s.VipPrice
+                            VipPrice = s.VipPrice,
+                            TotalSeats = s.CinemaHall.Seats
+                                .Count(seat => seat.IsActive),
+                            AvailableSeats = s.CinemaHall.Seats
+                                .Count(seat =>
+                                    seat.IsActive &&
+                                    !_context.OrderItems.Any(oi =>
+                                        oi.ScreeningId == s.Id &&
+                                        oi.SeatId == seat.Id &&
+                                        (oi.Order.Status == OrderStatus.Pending ||
+                                         oi.Order.Status == OrderStatus.Paid)) &&
+                                    !_context.SeatHolds.Any(sh =>
+                                        sh.ScreeningId == s.Id &&
+                                        sh.SeatId == seat.Id &&
+                                        sh.ExpiresAt > now))
                         })
                         .ToList()
                 })

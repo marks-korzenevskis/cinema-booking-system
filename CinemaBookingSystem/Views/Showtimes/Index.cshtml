@@ -81,9 +81,11 @@
                         ? $"{hours}h {minutes:D2}min"
                         : $"{minutes} min";
 
-                    var availablePercent = screening.TotalSeats == 0
+                    var takenSeats = screening.TotalSeats - screening.AvailableSeats;
+
+                    var takenPercent = screening.TotalSeats == 0
                         ? 0
-                        : screening.AvailableSeats * 100 / screening.TotalSeats;
+                        : takenSeats * 100 / screening.TotalSeats;
 
                     <div class="cinema-card overflow-hidden">
                         <div class="row g-0">
@@ -153,15 +155,15 @@
 
                                 <div>
                                     <div class="d-flex justify-content-between small mb-1">
-                                        <span class="text-secondary">Seats available</span>
-                                        <span><strong>@screening.AvailableSeats</strong> / @screening.TotalSeats</span>
+                                        <span class="text-secondary">Seats taken</span>
+                                        <span><strong>@takenSeats</strong> / @screening.TotalSeats</span>
                                     </div>
 
                                     <div class="progress" style="height: 6px;">
                                         <div class="progress-bar"
                                              role="progressbar"
-                                             style="width: @availablePercent%"
-                                             aria-valuenow="@availablePercent"
+                                             style="width: @takenPercent%"
+                                             aria-valuenow="@takenPercent"
                                              aria-valuemin="0"
                                              aria-valuemax="100">
                                         </div>
