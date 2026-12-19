@@ -37,7 +37,7 @@
             <img src="~/images/hero-reel.webp"
                  asp-append-version="true"
                  alt=""
-                 class="img-fluid w-100" />
+                 class="img-fluid w-100 hero-float" />
         </div>
 
     </div>
@@ -182,30 +182,59 @@
 
 </section>
 
-        <!-- Reservation CTA Section -->
-        <section class="py-5 my-5">
-            <div class="card border-0 rounded-4 overflow-hidden">
-                <div class="card-body text-center py-5 px-4"
-                     style="background: linear-gradient(135deg, #211E2C, #332454);">
+       <!-- Call to action -->
+<section class="full-bleed cta-band py-5 mt-5">
+    <div class="container text-center py-3">
 
-                    <span class="hero-label mb-3 d-inline-block">
-                        YOUR NEXT MOVIE EXPERIENCE
-                    </span>
+        <span class="hero-label mb-3 d-inline-block">
+            YOUR NEXT MOVIE EXPERIENCE
+        </span>
 
-                    <h2 class="display-5 fw-bold mb-3">
-                        Ready for your next <span class="text-primary-custom">movie night?</span>
-                    </h2>
+        <h2 class="display-5 fw-bold mb-3">
+            Ready for your next <span class="text-primary-custom">movie night?</span>
+        </h2>
 
-                    <p class="text-secondary mb-4 mx-auto" style="max-width: 600px;">
-                        Choose your favorite movie, find the perfect screening
-                        and reserve your seats today.
-                    </p>
+        @if (User.Identity?.IsAuthenticated != true)
+        {
+            <p class="text-secondary mb-4 mx-auto" style="max-width: 600px;">
+                Create a free account to book seats and keep all your tickets in one place.
+            </p>
 
-                    <a asp-controller="Showtimes" asp-action="Index" class="btn btn-primary btn-lg px-4">
-                        <i class="bi bi-ticket-perforated me-2"></i>
-                        Reserve Your Seats
-                    </a>
-
-                </div>
+            <div class="d-grid gap-3 d-sm-flex justify-content-sm-center">
+                <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-lg px-4">
+                    Create account
+                </a>
+                <a asp-controller="Account" asp-action="Login" class="btn btn-outline-light btn-lg px-4">
+                    Log in
+                </a>
             </div>
-        </section>
+        }
+        else if (User.IsInRole("Admin"))
+        {
+            <p class="text-secondary mb-4 mx-auto" style="max-width: 600px;">
+                Manage movies, screenings and orders from the admin panel.
+            </p>
+
+            <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="btn btn-primary btn-lg px-4">
+                Go to dashboard
+            </a>
+        }
+        else
+        {
+            <p class="text-secondary mb-4 mx-auto" style="max-width: 600px;">
+                Pick a screening, choose your seats and get your tickets in minutes.
+            </p>
+
+            <div class="d-grid gap-3 d-sm-flex justify-content-sm-center">
+                <a asp-controller="Showtimes" asp-action="Index" class="btn btn-primary btn-lg px-4">
+                    <i class="bi bi-ticket-perforated me-2"></i>
+                    Browse showtimes
+                </a>
+                <a asp-controller="Profile" asp-action="Index" class="btn btn-outline-light btn-lg px-4">
+                    My tickets
+                </a>
+            </div>
+        }
+
+    </div>
+</section>
