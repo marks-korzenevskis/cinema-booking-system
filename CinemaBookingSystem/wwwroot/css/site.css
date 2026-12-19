@@ -149,6 +149,16 @@ a {
         color: var(--cinema-text-muted);
     }
 
+    .form-control:disabled,
+    .form-control[readonly],
+    .form-select:disabled {
+        background-color: rgba(255, 255, 255, 0.03);
+        border-color: var(--cinema-border);
+        color: var(--cinema-text-muted);
+        opacity: 1;
+        cursor: not-allowed;
+    }
+
 /* Navigation links */
 .navbar .nav-link {
     color: var(--cinema-text-muted);
