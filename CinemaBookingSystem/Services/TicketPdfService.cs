@@ -55,7 +55,7 @@ namespace CinemaBookingSystem.Services
                                     .Text($"Seat {ticket.SeatLabel} ({ticket.SeatType})")
                                     .FontSize(18).Bold();
 
-                                column.Item().Text($"{ticket.Price:0.00} €");
+                                column.Item().Text($"{ticket.Price:C}");
                             });
 
                             row.ConstantItem(150).AlignMiddle().Image(qr);
