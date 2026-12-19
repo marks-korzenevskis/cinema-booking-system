@@ -1,4 +1,4 @@
-﻿@model CinemaBookingSystem.Models.Entities.Movie
+﻿@model CinemaBookingSystem.ViewModels.Admin.Movies.MovieDetailsViewModel
 
 @{
     ViewData["Title"] = "Movie Details";
@@ -31,21 +31,17 @@
 
         <div class="row g-4">
 
-            <div class="col-md-4 col-lg-3">
-                <div class="d-flex justify-content-center">
+            <div class="col-8 col-sm-6 col-md-4 col-lg-3 mx-auto mx-md-0">
+                <div class="movie-poster rounded-3 border overflow-hidden d-flex align-items-center justify-content-center">
                     @if (!string.IsNullOrWhiteSpace(Model.PosterUrl))
                     {
                         <img src="@Model.PosterUrl"
                              alt="@Model.Title poster"
-                             class="img-fluid rounded-3"
-                             style="width: 100%; max-width: 400px; height: auto; object-fit: contain;" />
+                             class="w-100 h-100 object-fit-contain" />
                     }
                     else
                     {
-                        <div class="d-flex align-items-center justify-content-center rounded-3 cinema-card w-100"
-                             style="max-width: 400px; height: 420px;">
-                            <i class="bi bi-film fs-1 text-muted"></i>
-                        </div>
+                        <i class="bi bi-film fs-1 text-muted"></i>
                     }
                 </div>
             </div>
@@ -94,9 +90,7 @@
                             <div class="d-flex flex-wrap gap-2">
                                 @foreach (var genre in Model.Genres)
                                 {
-                                    <span class="badge bg-primary">
-                                        @genre.Name
-                                    </span>
+                                    <span class="badge bg-primary">@genre</span>
                                 }
                             </div>
                         }
@@ -154,8 +148,7 @@
         @if (Model.Screenings.Any())
         {
             <div class="row g-3">
-                @foreach (var screening in Model.Screenings
-                    .OrderBy(s => s.StartTime))
+                @foreach (var screening in Model.Screenings)
                 {
                     <div class="col-12 col-lg-6 col-xl-4">
                         <div class="cinema-card rounded-3 p-3 h-100">
@@ -174,29 +167,35 @@
 
                             <div class="d-flex align-items-center gap-2 mb-3">
                                 <i class="bi bi-geo-alt text-primary"></i>
-                                <span class="text-muted">
-                                    @screening.CinemaHall.Name
-                                </span>
+                                <span class="text-muted">@screening.HallName</span>
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between small mb-1">
+                                    <span class="text-muted">Seats sold</span>
+                                    <span>@screening.SoldSeats / @screening.TotalSeats</span>
+                                </div>
+                                <div class="progress" style="height: 6px;">
+                                    <div class="progress-bar"
+                                         role="progressbar"
+                                         style="width: @screening.OccupancyPercent%"
+                                         aria-valuenow="@screening.OccupancyPercent"
+                                         aria-valuemin="0"
+                                         aria-valuemax="100">
+                                    </div>
+                                </div>
                             </div>
 
                             <hr class="my-3" />
 
                             <div class="d-flex justify-content-between mb-2">
-                                <span class="text-muted small">
-                                    Standard
-                                </span>
-                                <span class="fw-semibold">
-                                    @screening.StandardPrice.ToString("C")
-                                </span>
+                                <span class="text-muted small">Standard</span>
+                                <span class="fw-semibold">@screening.StandardPrice.ToString("C")</span>
                             </div>
 
                             <div class="d-flex justify-content-between">
-                                <span class="text-muted small">
-                                    VIP
-                                </span>
-                                <span class="fw-semibold">
-                                    @screening.VipPrice.ToString("C")
-                                </span>
+                                <span class="text-muted small">VIP</span>
+                                <span class="fw-semibold">@screening.VipPrice.ToString("C")</span>
                             </div>
 
                         </div>
