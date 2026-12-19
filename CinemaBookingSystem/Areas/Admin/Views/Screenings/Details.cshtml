@@ -192,4 +192,32 @@
 
     </div>
 
+    <!-- Seat Occupancy -->
+    <div class="cinema-surface rounded-3 shadow-sm p-4 mt-4">
+
+        <div class="d-flex align-items-center gap-2 mb-4">
+            <i class="bi bi-people fs-5 text-primary"></i>
+            <h5 class="fw-bold mb-0">Seat Occupancy</h5>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-end mb-2">
+            <div>
+                <span class="fs-3 fw-bold">@Model.SoldSeats</span>
+                <span class="text-muted"> / @Model.TotalSeats seats sold</span>
+            </div>
+            <span class="fw-semibold text-primary">@Model.OccupancyPercent%</span>
+        </div>
+
+        <div class="progress" style="height: 10px;">
+            <div class="progress-bar"
+                 role="progressbar"
+                 style="width: @Model.OccupancyPercent%"
+                 aria-valuenow="@Model.OccupancyPercent"
+                 aria-valuemin="0"
+                 aria-valuemax="100">
+            </div>
+        </div>
+
+    </div>
+
 </div>
