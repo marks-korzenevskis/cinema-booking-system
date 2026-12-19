@@ -197,7 +197,7 @@ namespace CinemaBookingSystem.Controllers
                 {
                     Id = m.Id,
                     Title = m.Title,
-                    Description = m.Description,
+                    Description = m.Description ?? string.Empty,
                     DurationMinutes = m.DurationMinutes,
                     ReleaseDate = m.ReleaseDate,
                     PosterUrl = m.PosterUrl,
