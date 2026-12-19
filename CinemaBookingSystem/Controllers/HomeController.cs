@@ -1,6 +1,7 @@
 
 using CinemaBookingSystem.Data;
 using CinemaBookingSystem.Models;
+using CinemaBookingSystem.Services;
 using CinemaBookingSystem.ViewModels.Home;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -41,21 +42,33 @@ namespace CinemaBookingSystem.Controllers
                 .ToListAsync();
 
             // Get 3 nearest active screenings
-            var upcomingScreenings = await _context.Screenings
+            var upcoming = await _context.Screenings
                 .AsNoTracking()
                 .Where(s => s.IsActive && s.StartTime > now)
                 .OrderBy(s => s.StartTime)
                 .Take(3)
+                .Select(s => new
+                {
+                    s.Id,
+                    MovieTitle = s.Movie.Title,
+                    s.Movie.PosterUrl,
+                    s.StartTime,
+                    CinemaHallName = s.CinemaHall.Name,
+                    s.StandardPrice
+                })
+                .ToListAsync();
+
+            var upcomingScreenings = upcoming
                 .Select(s => new UpcomingScreeningViewModel
                 {
                     Id = s.Id,
-                    MovieTitle = s.Movie.Title,
-                    PosterUrl = s.Movie.PosterUrl,
-                    StartTime = s.StartTime,
-                    CinemaHallName = s.CinemaHall.Name,
+                    MovieTitle = s.MovieTitle,
+                    PosterUrl = s.PosterUrl,
+                    StartTime = RigaTime.FromUtc(s.StartTime),
+                    CinemaHallName = s.CinemaHallName,
                     StandardPrice = s.StandardPrice
                 })
-                .ToListAsync();
+                .ToList();
 
             var viewModel = new HomeViewModel
             {
