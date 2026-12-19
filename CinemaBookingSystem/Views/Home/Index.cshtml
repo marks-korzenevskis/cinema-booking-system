@@ -3,9 +3,10 @@
     ViewData["Title"] = "Home";
 }
 
-<section class="py-5 my-lg-5">
-    <div class="row">
-        <div class="col-lg-8 col-xl-7">
+<section class="py-4 py-lg-5 my-lg-5">
+    <div class="row align-items-center gx-lg-5">
+
+        <div class="col-lg-6 text-center text-lg-start">
 
             <span class="hero-label mb-3 d-inline-block">
                 WELCOME TO CINEMA EXPERIENCE
@@ -20,7 +21,7 @@
                 and find your next cinema experience.
             </p>
 
-            <div class="d-flex flex-wrap gap-3">
+            <div class="d-grid gap-3 d-sm-flex justify-content-sm-center justify-content-lg-start">
                 <a asp-controller="MoviesCatalog" asp-action="Index" class="btn btn-primary btn-lg">
                     Explore Movies
                 </a>
@@ -31,7 +32,15 @@
             </div>
 
         </div>
-   </div>
+
+        <div class="col-lg-6 d-none d-lg-block">
+            <img src="~/images/hero-reel.webp"
+                 asp-append-version="true"
+                 alt=""
+                 class="img-fluid w-100" />
+        </div>
+
+    </div>
 </section>
         
         <section class="py-5">
@@ -53,7 +62,7 @@
             
             @if (Model.NowShowingMovies.Any())
             {
-                <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4">
+                <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-4">
 
                     @foreach (var movie in Model.NowShowingMovies)
                 {
@@ -116,85 +125,6 @@
                 </div>
             }
 
-
-        </section>
-
-        <!-- Upcoming Section -->
-        <section class="py-5">
-
-            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center mb-4 gap-3">
-
-                <div>
-                    <h2 class="h2 fw-bold mb-1">Upcoming Screenings</h2>
-                    <p class="text-secondary mb-0">
-                        Find your next movie experience
-                    </p>
-                </div>
-
-                <a asp-controller="Showtimes" asp-action="Index" class="text-primary-custom fw-semibold">
-                    View all screenings &rarr;
-                </a>
-
-            </div>
-
-            @if (Model.UpcomingScreenings.Any())
-            {
-            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
-
-                @foreach (var screening in Model.UpcomingScreenings)
-                {
-                    <div class="col">
-                        <div class="card cinema-card h-100 overflow-hidden">
-
-                            <div class="movie-poster d-flex align-items-center justify-content-center">
-                                @if (!string.IsNullOrEmpty(screening.PosterUrl))
-                                {
-                                    <img src="@screening.PosterUrl"
-                                         alt="@screening.MovieTitle"
-                                         class="w-100 h-100 object-fit-cover" />
-                                }
-                                else
-                                {
-                                    <span>POSTER</span>
-                                }
-                            </div>
-
-                            <div class="card-body d-flex flex-column">
-
-                                <h5 class="card-title fw-semibold">
-                                    @screening.MovieTitle
-                                </h5>
-
-                                <p class="card-text text-secondary mb-2">
-                                    @screening.StartTime.ToString("MMMM dd, yyyy · HH:mm")
-                                </p>
-
-                                <p class="card-text text-secondary mb-3">
-                                    @screening.CinemaHallName · @screening.StandardPrice.ToString("0.00") €
-                                </p>
-
-                                <div class="mt-auto">
-                                    <a asp-controller="SeatSelection"
-                                       asp-action="Index"
-                                       asp-route-screeningId="@screening.Id"
-                                       class="btn btn-primary w-100">
-                                        Book Tickets
-                                    </a>
-                                </div>
-
-                            </div>
-                        </div>
-                    </div>
-                }
-
-            </div>
-        }
-        else
-        {
-            <div class="alert alert-secondary" role="alert">
-                No upcoming screenings are currently available.
-            </div>
-        }
 
         </section>
 
