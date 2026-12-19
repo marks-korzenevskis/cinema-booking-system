@@ -2,18 +2,18 @@
 {
     public class HomeViewModel
     {
-        public List<FeaturedMovieViewModel> FeaturedMovies { get; set; } = new();
+        public List<NowShowingMovieViewModel> NowShowingMovies { get; set; } = new();
 
         public List<UpcomingScreeningViewModel> UpcomingScreenings { get; set; } = new();
     }
 
-    public class FeaturedMovieViewModel
+    public class NowShowingMovieViewModel
     {
         public int Id { get; set; }
         public string Title { get; set; } = string.Empty;
         public string? PosterUrl { get; set; }
         public List<string> GenreNames { get; set; } = new();
-        public bool HasUpcomingScreenings { get; set; }
+        public DateTime NextScreeningTime { get; set; }   // Riga time
     }
 
     public class UpcomingScreeningViewModel
