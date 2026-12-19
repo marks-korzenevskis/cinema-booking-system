@@ -1,4 +1,6 @@
-﻿namespace CinemaBookingSystem.ViewModels.Admin.Users
+﻿using CinemaBookingSystem.Models.Entities;
+
+namespace CinemaBookingSystem.ViewModels.Admin.Users
 {
     public class UserDetailsViewModel
     {
@@ -16,6 +18,6 @@
         public int Id { get; set; }
         public DateTime OrderDate { get; set; }   // Riga time
         public decimal TotalAmount { get; set; }
-        public string Status { get; set; } = string.Empty;
+        public OrderStatus Status { get; set; }
     }
 }

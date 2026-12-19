@@ -17,5 +17,12 @@
         public decimal VipPrice { get; set; }
 
         public bool IsActive { get; set; }
+
+        public int SoldSeats { get; set; }
+
+        public int TotalSeats { get; set; }
+
+        public int OccupancyPercent =>
+            TotalSeats == 0 ? 0 : SoldSeats * 100 / TotalSeats;
     }
 }

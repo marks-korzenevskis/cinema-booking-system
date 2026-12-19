@@ -1,5 +1,6 @@
 ﻿using CinemaBookingSystem.Data;
 using CinemaBookingSystem.Models.Entities;
+using CinemaBookingSystem.Services;
 using CinemaBookingSystem.ViewModels.Admin.Movies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -173,30 +174,70 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
         [HttpGet]
         public async Task<IActionResult> Details(int id)
         {
+            var now = DateTime.UtcNow;
+
             var movie = await _context.Movies
-                .Include(m => m.Genres)
-                .Include(m => m.Screenings
-                    .Where(s => s.IsActive && s.StartTime > DateTime.UtcNow))
-                .ThenInclude(s => s.CinemaHall)
-                .FirstOrDefaultAsync(m => m.Id == id);
+                .AsNoTracking()
+                .Where(m => m.Id == id)
+                .Select(m => new
+                {
+                    m.Id,
+                    m.Title,
+                    m.Description,
+                    m.DurationMinutes,
+                    m.ReleaseDate,
+                    m.PosterUrl,
+                    m.AgeRating,
+                    m.IsActive,
+                    Genres = m.Genres.Select(g => g.Name).ToList(),
+                    Screenings = m.Screenings
+                        .Where(s => s.IsActive && s.StartTime > now)
+                        .OrderBy(s => s.StartTime)
+                        .Select(s => new
+                        {
+                            HallName = s.CinemaHall.Name,
+                            s.StartTime,
+                            s.EndTime,
+                            s.StandardPrice,
+                            s.VipPrice,
+                            SoldSeats = s.OrderItems.Count(oi => oi.Order.Status == OrderStatus.Paid),
+                            TotalSeats = s.CinemaHall.Seats.Count(seat => seat.IsActive)
+                        })
+                        .ToList()
+                })
+                .FirstOrDefaultAsync();
 
             if (movie == null)
             {
                 return NotFound();
             }
 
-            var rigaTimeZone = GetRigaTimeZone();
-
-            foreach (var screening in movie.Screenings)
+            var viewModel = new MovieDetailsViewModel
             {
-                screening.StartTime = ConvertUtcToRigaTime(
-                    screening.StartTime, rigaTimeZone);
+                Id = movie.Id,
+                Title = movie.Title,
+                Description = movie.Description,
+                DurationMinutes = movie.DurationMinutes,
+                ReleaseDate = movie.ReleaseDate,
+                PosterUrl = movie.PosterUrl,
+                AgeRating = movie.AgeRating,
+                IsActive = movie.IsActive,
+                Genres = movie.Genres,
+                Screenings = movie.Screenings
+                    .Select(s => new MovieDetailsScreeningViewModel
+                    {
+                        HallName = s.HallName,
+                        StartTime = RigaTime.FromUtc(s.StartTime),
+                        EndTime = RigaTime.FromUtc(s.EndTime),
+                        StandardPrice = s.StandardPrice,
+                        VipPrice = s.VipPrice,
+                        SoldSeats = s.SoldSeats,
+                        TotalSeats = s.TotalSeats
+                    })
+                    .ToList()
+            };
 
-                screening.EndTime = ConvertUtcToRigaTime(
-                    screening.EndTime, rigaTimeZone);
-            }
-
-            return View(movie);
+            return View(viewModel);
         }
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -229,26 +270,6 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
                     Text = g.Name
                 })
                 .ToListAsync();
-        }
-        private static DateTime ConvertUtcToRigaTime(
-            DateTime utcTime,
-            TimeZoneInfo timeZone)
-        {
-            return TimeZoneInfo.ConvertTimeFromUtc(
-                DateTime.SpecifyKind(utcTime, DateTimeKind.Utc),
-                timeZone);
-        }
-
-        private static TimeZoneInfo GetRigaTimeZone()
-        {
-            try
-            {
-                return TimeZoneInfo.FindSystemTimeZoneById("Europe/Riga");
-            }
-            catch (TimeZoneNotFoundException)
-            {
-                return TimeZoneInfo.FindSystemTimeZoneById("FLE Standard Time");
-            }
         }
     }
 }

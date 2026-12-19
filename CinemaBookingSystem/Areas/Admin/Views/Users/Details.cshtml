@@ -1,4 +1,5 @@
 ﻿@model CinemaBookingSystem.ViewModels.Admin.Users.UserDetailsViewModel
+@using CinemaBookingSystem.Models.Entities
 
 @{
     ViewData["Title"] = "User Details";
@@ -105,7 +106,17 @@
                                     <td>@order.Id</td>
                                     <td>@order.OrderDate.ToString("dd.MM.yyyy HH:mm")</td>
                                     <td>@order.TotalAmount.ToString("C")</td>
-                                    <td><span class="badge bg-secondary">@order.Status</span></td>
+                                    <td>
+                                        <span class="badge @(order.Status switch
+                                              {
+                                                  OrderStatus.Paid => "bg-success",
+                                                  OrderStatus.Cancelled => "bg-secondary",
+                                                  OrderStatus.Failed => "bg-danger",
+                                                  _ => "bg-warning text-dark"
+                                              })">
+                                            @order.Status
+                                        </span>
+                                    </td>
                                     <td class="text-end">
                                         <a asp-controller="Orders"
                                            asp-action="Details"

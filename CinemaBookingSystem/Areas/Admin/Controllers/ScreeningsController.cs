@@ -200,7 +200,9 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
                     EndTime = s.EndTime,
                     StandardPrice = s.StandardPrice,
                     VipPrice = s.VipPrice,
-                    IsActive = s.IsActive
+                    IsActive = s.IsActive,
+                    SoldSeats = s.OrderItems.Count(oi => oi.Order.Status == OrderStatus.Paid),
+                    TotalSeats = s.CinemaHall.Seats.Count(seat => seat.IsActive)
                 })
                 .FirstOrDefaultAsync();
 
