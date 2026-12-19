@@ -127,8 +127,19 @@
                                 }
 
                                 <div class="d-flex justify-content-between align-items-center border-top pt-3 mt-3">
-                                    <span class="text-muted">Screening total</span>
-                                    <strong class="text-primary">@group.Subtotal.ToString("C")</strong>
+                                    <form asp-controller="Cart"
+                                          asp-action="RemoveScreening"
+                                          asp-route-screeningId="@group.ScreeningId"
+                                          method="post">
+                                        <button type="submit" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-trash me-1"></i> Remove all
+                                        </button>
+                                    </form>
+
+                                    <div>
+                                        <span class="text-muted me-2">Screening total</span>
+                                        <strong class="text-primary">@group.Subtotal.ToString("C")</strong>
+                                    </div>
                                 </div>
 
                             </div>

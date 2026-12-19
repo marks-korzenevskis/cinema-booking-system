@@ -67,5 +67,27 @@ namespace CinemaBookingSystem.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RemoveScreening(int screeningId)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+
+            // Only the owner's holds for this screening are deleted.
+            var deletedCount = await _context.SeatHolds
+                .Where(sh => sh.ScreeningId == screeningId && sh.UserId == userId)
+                .ExecuteDeleteAsync();
+
+            if (deletedCount == 0)
+            {
+                return NotFound();
+            }
+
+            TempData["SuccessMessage"] = deletedCount == 1
+                ? "Seat removed from your cart."
+                : $"{deletedCount} seats removed from your cart.";
+
+            return RedirectToAction(nameof(Index));
+        }
     }
 }
