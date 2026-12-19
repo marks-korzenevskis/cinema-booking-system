@@ -250,10 +250,7 @@
         const totalPriceElement = document.getElementById('totalPrice');
         const addToCartButton = document.getElementById('addToCartButton');
 
-        const currencyFormatter = new Intl.NumberFormat('lv-LV', {
-            style: 'currency',
-            currency: 'EUR'
-        });
+        const currencyFormatter = new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' });
 
         seatButtons.forEach(button => {
             button.addEventListener('click', () => {
