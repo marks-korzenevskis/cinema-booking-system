@@ -54,7 +54,7 @@
                 <span class="text-muted">Total Revenue</span>
                 <i class="bi bi-wallet2 fs-4 text-primary"></i>
             </div>
-            <h3 class="fw-bold mb-1">@Model.TotalRevenue.ToString("0.00") €</h3>
+            <h3 class="fw-bold mb-1">@Model.TotalRevenue.ToString("C")</h3>
             <small class="text-muted">From paid orders</small>
         </div>
     </div>
@@ -107,7 +107,7 @@
                         <div class="d-flex justify-content-between align-items-baseline mb-1">
                             <span class="fw-semibold text-truncate me-2">@movie.Title</span>
                             <small class="text-muted text-nowrap">
-                                @movie.TicketsSold tickets · @movie.Revenue.ToString("0.00") €
+                                @movie.TicketsSold tickets · @movie.Revenue.ToString("C")
                             </small>
                         </div>
 
@@ -246,7 +246,7 @@
                                     </td>
                                     <td>@order.CustomerName</td>
                                     <td>@order.OrderDate.ToString("dd.MM.yyyy HH:mm")</td>
-                                    <td>@order.TotalAmount.ToString("0.00") €</td>
+                                    <td>@order.TotalAmount.ToString("C")</td>
                                     <td>
                                         <span class="badge @(order.Status switch {
                                             OrderStatus.Paid => "bg-success",

@@ -48,7 +48,7 @@
             <div class="d-flex justify-content-between align-items-center">
                 <span class="text-muted">Total</span>
                 <strong class="text-primary fs-5">
-                    @Model.Order.TotalAmount.ToString("0.00") €
+                    @Model.Order.TotalAmount.ToString("C")
                 </strong>
             </div>
             @if (Model.Order.Status == OrderStatus.Paid)
@@ -87,7 +87,7 @@
 
                 <div class="d-flex justify-content-between align-items-center mb-1">
                     <span class="fw-semibold">
-                        @payment.Amount.ToString("0.00") € · @payment.Method
+                        @payment.Amount.ToString("C") · @payment.Method
                     </span>
 
                     <span class="badge @(payment.Status == PaymentStatus.Succeeded ? "bg-success" : payment.Status == PaymentStatus.Failed ? "bg-danger" : "bg-secondary")">
