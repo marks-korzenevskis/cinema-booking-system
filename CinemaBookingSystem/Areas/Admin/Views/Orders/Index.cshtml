@@ -15,7 +15,7 @@
 <form method="get" class="cinema-surface rounded-3 shadow-sm p-3 mb-3">
     <div class="row g-2 align-items-end">
 
-        <div class="col-12 col-md-6">
+        <div class="col-12 col-lg-4">
             <label for="searchTerm" class="form-label">Search</label>
             <input type="text"
                    id="searchTerm"
@@ -25,7 +25,7 @@
                    placeholder="Order #, customer name or e-mail..." />
         </div>
 
-        <div class="col-12 col-sm-6 col-md-3">
+        <div class="col-12 col-sm-6 col-lg-2">
             <label for="status" class="form-label">Status</label>
             <select id="status" name="status" class="form-select">
                 <option value="">All statuses</option>
@@ -38,7 +38,27 @@
             </select>
         </div>
 
-        <div class="col-12 col-sm-6 col-md-3 d-flex gap-2">
+        <div class="col-6 col-sm-3 col-lg-2">
+            <label for="dateFrom" class="form-label">From</label>
+            <input type="date"
+                   id="dateFrom"
+                   name="dateFrom"
+                   value="@Model.DateFrom?.ToString("yyyy-MM-dd")"
+                   max="@Model.DateTo?.ToString("yyyy-MM-dd")"
+                   class="form-control" />
+        </div>
+
+        <div class="col-6 col-sm-3 col-lg-2">
+            <label for="dateTo" class="form-label">To</label>
+            <input type="date"
+                   id="dateTo"
+                   name="dateTo"
+                   value="@Model.DateTo?.ToString("yyyy-MM-dd")"
+                   min="@Model.DateFrom?.ToString("yyyy-MM-dd")"
+                   class="form-control" />
+        </div>
+
+        <div class="col-12 col-lg-2 d-flex gap-2">
             <button type="submit" class="btn btn-primary flex-grow-1">
                 <i class="bi bi-funnel me-1"></i>
                 Filter

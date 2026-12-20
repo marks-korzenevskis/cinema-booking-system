@@ -23,7 +23,11 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
             _orderService = orderService;
         }
 
-        public async Task<IActionResult> Index(string? searchTerm, OrderStatus? status)
+        public async Task<IActionResult> Index(
+            string? searchTerm,
+            OrderStatus? status,
+            DateOnly? dateFrom,
+            DateOnly? dateTo)
         {
             var query = _context.Orders.AsNoTracking();
 
@@ -42,6 +46,19 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
             if (status.HasValue)
             {
                 query = query.Where(o => o.Status == status.Value);
+            }
+
+            // Filter by date range (dates are Riga days, OrderDate is stored in UTC)
+            if (dateFrom.HasValue)
+            {
+                var fromUtc = RigaTime.ToUtc(dateFrom.Value.ToDateTime(TimeOnly.MinValue));
+                query = query.Where(o => o.OrderDate >= fromUtc);
+            }
+
+            if (dateTo.HasValue)
+            {
+                var toUtc = RigaTime.ToUtc(dateTo.Value.AddDays(1).ToDateTime(TimeOnly.MinValue));
+                query = query.Where(o => o.OrderDate < toUtc);
             }
 
             var orders = await query
@@ -67,6 +84,8 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
             {
                 SearchTerm = searchTerm,
                 Status = status,
+                DateFrom = dateFrom,
+                DateTo = dateTo,
                 Orders = orders
             };
 

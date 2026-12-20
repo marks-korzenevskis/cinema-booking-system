@@ -11,6 +11,13 @@
                 TimeZone);
         }
 
+        public static DateTime ToUtc(DateTime rigaTime)
+        {
+            return TimeZoneInfo.ConvertTimeToUtc(
+                DateTime.SpecifyKind(rigaTime, DateTimeKind.Unspecified),
+                TimeZone);
+        }
+
         private static TimeZoneInfo FindTimeZone()
         {
             try

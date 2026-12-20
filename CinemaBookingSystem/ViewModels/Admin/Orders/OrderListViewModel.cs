@@ -9,9 +9,16 @@ namespace CinemaBookingSystem.ViewModels.Admin.Orders
 
         public OrderStatus? Status { get; set; }
 
+        public DateOnly? DateFrom { get; set; }
+
+        public DateOnly? DateTo { get; set; }
+
         // True when any filter is active (used for Clear button and empty state)
         public bool HasFilters =>
-            !string.IsNullOrWhiteSpace(SearchTerm) || Status.HasValue;
+            !string.IsNullOrWhiteSpace(SearchTerm)
+            || Status.HasValue
+            || DateFrom.HasValue
+            || DateTo.HasValue;
 
         public List<OrderListItemViewModel> Orders { get; set; } = new();
     }
