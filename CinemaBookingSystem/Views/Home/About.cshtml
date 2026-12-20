@@ -1,0 +1,74 @@
+﻿@{
+    ViewData["Title"] = "About";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+
+        <div class="mb-4">
+            <h1 class="mb-2">About Cinema Experience</h1>
+            <p class="text-muted mb-0">
+                Pick your movie, choose your seats and get your tickets in a few clicks.
+            </p>
+        </div>
+
+        <div class="cinema-surface border rounded-3 shadow-sm p-4 mb-4">
+            <p class="mb-0">
+                Cinema Experience is a seat booking system for a modern cinema.
+                Browse the movies that are showing, check the screenings and pick
+                the exact seats you want on an interactive seat map.
+            </p>
+        </div>
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+                <div class="cinema-card rounded-3 p-3 h-100">
+                    <i class="bi bi-grid-3x3-gap fs-3 text-primary"></i>
+                    <h5 class="mt-2">Choose your seats</h5>
+                    <p class="text-muted small mb-0">
+                        See free and taken seats in real time and select several seats at once.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="cinema-card rounded-3 p-3 h-100">
+                    <i class="bi bi-stars fs-3 text-primary"></i>
+                    <h5 class="mt-2">Standard and VIP</h5>
+                    <p class="text-muted small mb-0">
+                        Regular seating or premium VIP seats, each with its own price.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="cinema-card rounded-3 p-3 h-100">
+                    <i class="bi bi-clock-history fs-3 text-primary"></i>
+                    <h5 class="mt-2">Seats held for you</h5>
+                    <p class="text-muted small mb-0">
+                        Seats in your cart are held for 10 minutes while you check out.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="cinema-card rounded-3 p-3 h-100">
+                    <i class="bi bi-qr-code fs-3 text-primary"></i>
+                    <h5 class="mt-2">PDF tickets with QR</h5>
+                    <p class="text-muted small mb-0">
+                        Download your tickets as a PDF and show the QR code at the entrance.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="text-center mt-4">
+            <a asp-controller="Showtimes" asp-action="Index" class="btn btn-primary">
+                Browse showtimes
+            </a>
+        </div>
+
+    </div>
+</div>
