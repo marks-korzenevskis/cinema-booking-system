@@ -19,10 +19,18 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
             _context = context;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string? searchTerm)
         {
-            var screenings = await _context.Screenings
-                .AsNoTracking()
+            var query = _context.Screenings.AsNoTracking();
+
+            // Search by movie title
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                query = query.Where(s =>
+                    EF.Functions.ILike(s.Movie.Title, $"%{searchTerm.Trim()}%"));
+            }
+
+            var screenings = await query
                 .OrderBy(s => s.StartTime)
                 .Select(s => new ScreeningListItemViewModel
                 {
@@ -48,7 +56,13 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
                     screening.EndTime, rigaTimeZone);
             }
 
-            return View(screenings);
+            var viewModel = new ScreeningListViewModel
+            {
+                SearchTerm = searchTerm,
+                Screenings = screenings
+            };
+
+            return View(viewModel);
         }
 
         [HttpGet]
