@@ -1,5 +1,6 @@
 ﻿using CinemaBookingSystem.Data;
 using CinemaBookingSystem.Models.Entities;
+using CinemaBookingSystem.Services;
 using CinemaBookingSystem.ViewModels.Admin.Screenings;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -19,7 +20,12 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
             _context = context;
         }
 
-        public async Task<IActionResult> Index(string? searchTerm, int? hallId, bool? isActive)
+        public async Task<IActionResult> Index(
+            string? searchTerm,
+            int? hallId,
+            bool? isActive,
+            DateOnly? dateFrom,
+            DateOnly? dateTo)
         {
             var query = _context.Screenings.AsNoTracking();
 
@@ -40,6 +46,19 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
             if (isActive.HasValue)
             {
                 query = query.Where(s => s.IsActive == isActive.Value);
+            }
+
+            // Filter by date range (dates are Riga days, StartTime is stored in UTC)
+            if (dateFrom.HasValue)
+            {
+                var fromUtc = RigaTime.ToUtc(dateFrom.Value.ToDateTime(TimeOnly.MinValue));
+                query = query.Where(s => s.StartTime >= fromUtc);
+            }
+
+            if (dateTo.HasValue)
+            {
+                var toUtc = RigaTime.ToUtc(dateTo.Value.AddDays(1).ToDateTime(TimeOnly.MinValue));
+                query = query.Where(s => s.StartTime < toUtc);
             }
 
             var screenings = await query
@@ -73,6 +92,8 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
                 SearchTerm = searchTerm,
                 HallId = hallId,
                 IsActive = isActive,
+                DateFrom = dateFrom,
+                DateTo = dateTo,
                 HallOptions = await _context.CinemaHalls
                     .AsNoTracking()
                     .OrderBy(h => h.Name)
