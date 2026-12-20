@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 namespace CinemaBookingSystem.Areas.Admin.Controllers
 {
@@ -25,7 +26,8 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
             int? hallId,
             bool? isActive,
             DateOnly? dateFrom,
-            DateOnly? dateTo)
+            DateOnly? dateTo,
+            string sortOrder = "start_asc")
         {
             var query = _context.Screenings.AsNoTracking();
 
@@ -61,8 +63,17 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
                 query = query.Where(s => s.StartTime < toUtc);
             }
 
+            // Sorting (Id is the tie-breaker so the order is always stable)
+            query = sortOrder switch
+            {
+                "start_desc" => query.OrderByDescending(s => s.StartTime).ThenBy(s => s.Id),
+                "movie_asc" => query.OrderBy(s => s.Movie.Title).ThenBy(s => s.StartTime),
+                "price_asc" => query.OrderBy(s => s.StandardPrice).ThenBy(s => s.Id),
+                "price_desc" => query.OrderByDescending(s => s.StandardPrice).ThenBy(s => s.Id),
+                _ => query.OrderBy(s => s.StartTime).ThenBy(s => s.Id)
+            };
+
             var screenings = await query
-                .OrderBy(s => s.StartTime)
                 .Select(s => new ScreeningListItemViewModel
                 {
                     Id = s.Id,
@@ -94,6 +105,7 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
                 IsActive = isActive,
                 DateFrom = dateFrom,
                 DateTo = dateTo,
+                SortOrder = sortOrder,
                 HallOptions = await _context.CinemaHalls
                     .AsNoTracking()
                     .OrderBy(h => h.Name)

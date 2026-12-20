@@ -57,6 +57,17 @@
             </select>
         </div>
 
+        <div class="col-12 col-lg-3">
+            <label for="sortOrder" class="form-label">Sort by</label>
+            <select id="sortOrder" name="sortOrder" class="form-select">
+                <option value="start_asc" selected="@(Model.SortOrder == "start_asc")">Start time: earliest</option>
+                <option value="start_desc" selected="@(Model.SortOrder == "start_desc")">Start time: latest</option>
+                <option value="movie_asc" selected="@(Model.SortOrder == "movie_asc")">Movie A-Z</option>
+                <option value="price_asc" selected="@(Model.SortOrder == "price_asc")">Standard price: low to high</option>
+                <option value="price_desc" selected="@(Model.SortOrder == "price_desc")">Standard price: high to low</option>
+            </select>
+        </div>
+
         <div class="col-6 col-lg-3">
             <label for="dateFrom" class="form-label">From</label>
             <input type="date"
