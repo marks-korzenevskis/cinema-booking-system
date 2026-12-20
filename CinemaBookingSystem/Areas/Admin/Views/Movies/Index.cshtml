@@ -1,4 +1,4 @@
-﻿@model IEnumerable<CinemaBookingSystem.Models.Entities.Movie>
+﻿@model CinemaBookingSystem.ViewModels.Admin.Movies.MovieListViewModel
 
 @{
     ViewData["Title"] = "Movies";
@@ -21,6 +21,37 @@
     </a>
 </div>
 
+<form method="get" class="cinema-surface rounded-3 shadow-sm p-3 mb-3">
+    <div class="row g-2 align-items-end">
+
+        <div class="col-12 col-lg-4">
+            <label for="searchTerm" class="form-label">Search</label>
+            <input type="text"
+                   id="searchTerm"
+                   name="searchTerm"
+                   value="@Model.SearchTerm"
+                   class="form-control"
+                   placeholder="Movie title..." />
+        </div>
+
+        <div class="col-12 d-flex gap-2 mt-3">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-funnel me-1"></i>
+                Apply
+            </button>
+
+            @if (Model.HasFilters)
+            {
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-lg me-1"></i>
+                    Clear
+                </a>
+            }
+        </div>
+
+    </div>
+</form>
+
 <div class="cinema-surface rounded-3 shadow-sm p-3">
 
     <div class="table-responsive">
@@ -40,9 +71,9 @@
             </thead>
 
             <tbody>
-                @if (Model.Any())
+                @if (Model.Movies.Any())
                 {
-                    @foreach (var movie in Model)
+                    @foreach (var movie in Model.Movies)
                     {
                         <tr>
                             <td>@movie.Id</td>
@@ -157,7 +188,7 @@
             </tbody>
 
         </table>
-        @foreach (var movie in Model)
+        @foreach (var movie in Model.Movies)
         {
             <div class="modal fade"
                  id="deleteMovieModal-@movie.Id"

@@ -19,15 +19,28 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
         {
             _context = context;
         }
-
-        public async Task<IActionResult> Index()
+        
+        public async Task<IActionResult> Index(string? searchTerm)
         {
-            var movies = await _context.Movies
+            var query = _context.Movies
+                .AsNoTracking()
                 .Include(m => m.Genres)
-                .OrderBy(m => m.Title)
-                .ToListAsync();
+                .AsQueryable();
 
-            return View(movies);
+            // Search by title
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                query = query.Where(m =>
+                    EF.Functions.ILike(m.Title, $"%{searchTerm.Trim()}%"));
+            }
+
+            var viewModel = new MovieListViewModel
+            {
+                SearchTerm = searchTerm,
+                Movies = await query.OrderBy(m => m.Title).ToListAsync()
+            };
+
+            return View(viewModel);
         }
         [HttpGet]
         public async Task<IActionResult> Create()
