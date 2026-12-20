@@ -1,4 +1,5 @@
 ﻿using CinemaBookingSystem.Data;
+using CinemaBookingSystem.Models.Entities;
 using CinemaBookingSystem.Services;
 using CinemaBookingSystem.ViewModels.Admin.Orders;
 using Microsoft.AspNetCore.Authorization;
@@ -22,7 +23,7 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
             _orderService = orderService;
         }
 
-        public async Task<IActionResult> Index(string? searchTerm)
+        public async Task<IActionResult> Index(string? searchTerm, OrderStatus? status)
         {
             var query = _context.Orders.AsNoTracking();
 
@@ -36,6 +37,11 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
                     (isNumber && o.Id == orderId) ||
                     EF.Functions.ILike(o.User.FirstName + " " + o.User.LastName, $"%{term}%") ||
                     EF.Functions.ILike(o.User.Email!, $"%{term}%"));
+            }
+
+            if (status.HasValue)
+            {
+                query = query.Where(o => o.Status == status.Value);
             }
 
             var orders = await query
@@ -60,6 +66,7 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
             var viewModel = new OrderListViewModel
             {
                 SearchTerm = searchTerm,
+                Status = status,
                 Orders = orders
             };
 
