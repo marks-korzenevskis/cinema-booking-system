@@ -1,10 +1,12 @@
 ﻿using CinemaBookingSystem.Data;
 using CinemaBookingSystem.Models.Entities;
+using CinemaBookingSystem.Services;
 using CinemaBookingSystem.ViewModels.Admin.Screenings;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 namespace CinemaBookingSystem.Areas.Admin.Controllers
 {
@@ -19,11 +21,59 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
             _context = context;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(
+            string? searchTerm,
+            int? hallId,
+            bool? isActive,
+            DateOnly? dateFrom,
+            DateOnly? dateTo,
+            string sortOrder = "start_asc")
         {
-            var screenings = await _context.Screenings
-                .AsNoTracking()
-                .OrderBy(s => s.StartTime)
+            var query = _context.Screenings.AsNoTracking();
+
+            // Search by movie title
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                query = query.Where(s =>
+                    EF.Functions.ILike(s.Movie.Title, $"%{searchTerm.Trim()}%"));
+            }
+
+            // Filter by cinema hall
+            if (hallId.HasValue)
+            {
+                query = query.Where(s => s.CinemaHallId == hallId.Value);
+            }
+
+            // Filter by status
+            if (isActive.HasValue)
+            {
+                query = query.Where(s => s.IsActive == isActive.Value);
+            }
+
+            // Filter by date range (dates are Riga days, StartTime is stored in UTC)
+            if (dateFrom.HasValue)
+            {
+                var fromUtc = RigaTime.ToUtc(dateFrom.Value.ToDateTime(TimeOnly.MinValue));
+                query = query.Where(s => s.StartTime >= fromUtc);
+            }
+
+            if (dateTo.HasValue)
+            {
+                var toUtc = RigaTime.ToUtc(dateTo.Value.AddDays(1).ToDateTime(TimeOnly.MinValue));
+                query = query.Where(s => s.StartTime < toUtc);
+            }
+
+            // Sorting (Id is the tie-breaker so the order is always stable)
+            query = sortOrder switch
+            {
+                "start_desc" => query.OrderByDescending(s => s.StartTime).ThenBy(s => s.Id),
+                "movie_asc" => query.OrderBy(s => s.Movie.Title).ThenBy(s => s.StartTime),
+                "price_asc" => query.OrderBy(s => s.StandardPrice).ThenBy(s => s.Id),
+                "price_desc" => query.OrderByDescending(s => s.StandardPrice).ThenBy(s => s.Id),
+                _ => query.OrderBy(s => s.StartTime).ThenBy(s => s.Id)
+            };
+
+            var screenings = await query
                 .Select(s => new ScreeningListItemViewModel
                 {
                     Id = s.Id,
@@ -48,7 +98,27 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
                     screening.EndTime, rigaTimeZone);
             }
 
-            return View(screenings);
+            var viewModel = new ScreeningListViewModel
+            {
+                SearchTerm = searchTerm,
+                HallId = hallId,
+                IsActive = isActive,
+                DateFrom = dateFrom,
+                DateTo = dateTo,
+                SortOrder = sortOrder,
+                HallOptions = await _context.CinemaHalls
+                    .AsNoTracking()
+                    .OrderBy(h => h.Name)
+                    .Select(h => new SelectListItem
+                    {
+                        Value = h.Id.ToString(),
+                        Text = h.Name
+                    })
+                    .ToListAsync(),
+                        Screenings = screenings
+            };
+
+            return View(viewModel);
         }
 
         [HttpGet]

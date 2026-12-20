@@ -7,8 +7,9 @@
     var badgeClass = Model.Order.Status switch
     {
         OrderStatus.Paid => "bg-success",
+        OrderStatus.Cancelled => "bg-secondary",
         OrderStatus.Failed => "bg-danger",
-        _ => "bg-secondary"
+        _ => "bg-warning text-dark"
     };
 }
 

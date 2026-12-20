@@ -1,4 +1,5 @@
 ﻿using CinemaBookingSystem.Data;
+using CinemaBookingSystem.Models.Entities;
 using CinemaBookingSystem.Services;
 using CinemaBookingSystem.ViewModels.Admin.Orders;
 using Microsoft.AspNetCore.Authorization;
@@ -22,11 +23,58 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
             _orderService = orderService;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(
+            string? searchTerm,
+            OrderStatus? status,
+            DateOnly? dateFrom,
+            DateOnly? dateTo,
+            string sortOrder = "date_desc")
         {
-            var orders = await _context.Orders
-                .AsNoTracking()
-                .OrderByDescending(o => o.OrderDate)
+            var query = _context.Orders.AsNoTracking();
+
+            // Search by order number, customer name or e-mail
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                var term = searchTerm.Trim();
+                var isNumber = int.TryParse(term, out var orderId);
+
+                query = query.Where(o =>
+                    (isNumber && o.Id == orderId) ||
+                    EF.Functions.ILike(o.User.FirstName + " " + o.User.LastName, $"%{term}%") ||
+                    EF.Functions.ILike(o.User.Email!, $"%{term}%"));
+            }
+
+            if (status.HasValue)
+            {
+                query = query.Where(o => o.Status == status.Value);
+            }
+
+            // Filter by date range (dates are Riga days, OrderDate is stored in UTC)
+            if (dateFrom.HasValue)
+            {
+                var fromUtc = RigaTime.ToUtc(dateFrom.Value.ToDateTime(TimeOnly.MinValue));
+                query = query.Where(o => o.OrderDate >= fromUtc);
+            }
+
+            if (dateTo.HasValue)
+            {
+                var toUtc = RigaTime.ToUtc(dateTo.Value.AddDays(1).ToDateTime(TimeOnly.MinValue));
+                query = query.Where(o => o.OrderDate < toUtc);
+            }
+
+            // Sorting (Id is the tie-breaker so the order is always stable)
+            query = sortOrder switch
+            {
+                "date_asc" => query.OrderBy(o => o.OrderDate).ThenBy(o => o.Id),
+                "total_desc" => query.OrderByDescending(o => o.TotalAmount).ThenBy(o => o.Id),
+                "total_asc" => query.OrderBy(o => o.TotalAmount).ThenBy(o => o.Id),
+                "customer_asc" => query.OrderBy(o => o.User.FirstName)
+                                       .ThenBy(o => o.User.LastName)
+                                       .ThenBy(o => o.Id),
+                _ => query.OrderByDescending(o => o.OrderDate).ThenBy(o => o.Id)
+            };
+
+            var orders = await query
                 .Select(o => new OrderListItemViewModel
                 {
                     Id = o.Id,
@@ -44,7 +92,17 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
                 order.OrderDate = RigaTime.FromUtc(order.OrderDate);
             }
 
-            return View(orders);
+            var viewModel = new OrderListViewModel
+            {
+                SearchTerm = searchTerm,
+                Status = status,
+                DateFrom = dateFrom,
+                DateTo = dateTo,
+                SortOrder = sortOrder,
+                Orders = orders
+            };
+
+            return View(viewModel);
         }
         public async Task<IActionResult> Details(int id)
         {

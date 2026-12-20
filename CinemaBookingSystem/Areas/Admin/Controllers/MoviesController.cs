@@ -20,14 +20,57 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
             _context = context;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(
+            string? searchTerm,
+            bool? isActive,
+            int? genreId,
+            string sortOrder = "title_asc")
         {
-            var movies = await _context.Movies
+            var query = _context.Movies
+                .AsNoTracking()
                 .Include(m => m.Genres)
-                .OrderBy(m => m.Title)
-                .ToListAsync();
+                .AsQueryable();
 
-            return View(movies);
+            // Search by title
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                query = query.Where(m =>
+                    EF.Functions.ILike(m.Title, $"%{searchTerm.Trim()}%"));
+            }
+
+            // Filter by status
+            if (isActive.HasValue)
+            {
+                query = query.Where(m => m.IsActive == isActive.Value);
+            }
+
+            // Filter by genre
+            if (genreId.HasValue)
+            {
+                query = query.Where(m => m.Genres.Any(g => g.Id == genreId.Value));
+            }
+
+            // Sorting (Id is the tie-breaker so the order is always stable)
+            query = sortOrder switch
+            {
+                "title_desc" => query.OrderByDescending(m => m.Title).ThenBy(m => m.Id),
+                "release_desc" => query.OrderByDescending(m => m.ReleaseDate).ThenBy(m => m.Id),
+                "release_asc" => query.OrderBy(m => m.ReleaseDate).ThenBy(m => m.Id),
+                "added_desc" => query.OrderByDescending(m => m.Id),
+                _ => query.OrderBy(m => m.Title).ThenBy(m => m.Id)
+            };
+
+            var viewModel = new MovieListViewModel
+            {
+                SearchTerm = searchTerm,
+                IsActive = isActive,
+                GenreId = genreId,
+                SortOrder = sortOrder,
+                GenreOptions = await GetAvailableGenresAsync(),
+                Movies = await query.ToListAsync()
+            };
+
+            return View(viewModel);
         }
         [HttpGet]
         public async Task<IActionResult> Create()
