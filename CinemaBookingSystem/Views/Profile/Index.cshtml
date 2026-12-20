@@ -178,8 +178,9 @@
                     var badgeClass = order.Status switch
                     {
                         OrderStatus.Paid => "bg-success",
+                        OrderStatus.Cancelled => "bg-secondary",
                         OrderStatus.Failed => "bg-danger",
-                        _ => "bg-secondary"
+                        _ => "bg-warning text-dark"
                     };
 
                     <div class="cinema-surface border rounded-3 shadow-sm p-4 mb-3">

@@ -22,10 +22,23 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
             _orderService = orderService;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string? searchTerm)
         {
-            var orders = await _context.Orders
-                .AsNoTracking()
+            var query = _context.Orders.AsNoTracking();
+
+            // Search by order number, customer name or e-mail
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                var term = searchTerm.Trim();
+                var isNumber = int.TryParse(term, out var orderId);
+
+                query = query.Where(o =>
+                    (isNumber && o.Id == orderId) ||
+                    EF.Functions.ILike(o.User.FirstName + " " + o.User.LastName, $"%{term}%") ||
+                    EF.Functions.ILike(o.User.Email!, $"%{term}%"));
+            }
+
+            var orders = await query
                 .OrderByDescending(o => o.OrderDate)
                 .Select(o => new OrderListItemViewModel
                 {
@@ -44,7 +57,13 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
                 order.OrderDate = RigaTime.FromUtc(order.OrderDate);
             }
 
-            return View(orders);
+            var viewModel = new OrderListViewModel
+            {
+                SearchTerm = searchTerm,
+                Orders = orders
+            };
+
+            return View(viewModel);
         }
         public async Task<IActionResult> Details(int id)
         {
