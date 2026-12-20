@@ -53,6 +53,15 @@ using (var scope = app.Services.CreateScope())
 {
     var serviceProvider = scope.ServiceProvider;
 
+    // Optional (Development only): uncomment to apply migrations automatically
+    // on startup, so a fresh clone only needs "dotnet run".
+    // Without it, run "dotnet ef database update" before the first start.
+    //if (app.Environment.IsDevelopment())
+    //{
+    //    var dbContext = serviceProvider.GetRequiredService<ApplicationDbContext>();
+    //    await dbContext.Database.MigrateAsync();
+    //}
+
     var roleManager = serviceProvider
         .GetRequiredService<RoleManager<IdentityRole>>();
 
@@ -65,11 +74,12 @@ using (var scope = app.Services.CreateScope())
         userManager,
         builder.Configuration);
 
-    if (app.Environment.IsDevelopment())
-    {
-        var context = serviceProvider.GetRequiredService<ApplicationDbContext>();
-        await DemoDataSeeder.SeedAsync(context);
-    }
+    // Optional (Development only): uncomment to create demo data for local development and presentation.
+    //if (app.Environment.IsDevelopment())
+    //{
+    //    var context = serviceProvider.GetRequiredService<ApplicationDbContext>();
+    //    await DemoDataSeeder.SeedAsync(context);
+    //}
 }
 
 // Configure the HTTP request pipeline.

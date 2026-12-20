@@ -1,9 +1,10 @@
 ﻿using CinemaBookingSystem.Models.Entities;
+using CinemaBookingSystem.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace CinemaBookingSystem.Data
 {
-    // Creates demo data for local development and presentation.
+    // Creates demo data for local development
     // Runs only in the Development environment and only into an empty database.
     public static class DemoDataSeeder
     {
@@ -18,8 +19,9 @@ namespace CinemaBookingSystem.Data
             }
 
             var genres = await SeedGenresAsync(context);
-            await SeedHallsAsync(context);
-            await SeedMoviesAsync(context, genres);
+            var halls = await SeedHallsAsync(context);
+            var movies = await SeedMoviesAsync(context, genres);
+            await SeedScreeningsAsync(context, halls, movies);
         }
 
         // ---------- Genres ----------
@@ -45,7 +47,7 @@ namespace CinemaBookingSystem.Data
 
         // ---------- Cinema halls and seats ----------
 
-        private static async Task SeedHallsAsync(ApplicationDbContext context)
+        private static async Task<List<CinemaHall>> SeedHallsAsync(ApplicationDbContext context)
         {
             var grandHall = CreateHall("Grand Hall", rows: 10, seatsPerRow: 12,
                 vipRows: new[] { "I", "J" });
@@ -65,6 +67,8 @@ namespace CinemaBookingSystem.Data
 
             context.CinemaHalls.AddRange(grandHall, studio, lounge);
             await context.SaveChangesAsync();
+
+            return new List<CinemaHall> { grandHall, studio, lounge };
         }
 
         private static CinemaHall CreateHall(
@@ -218,6 +222,83 @@ namespace CinemaBookingSystem.Data
             await context.SaveChangesAsync();
 
             return movies;
+        }
+
+        // ---------- Screenings ----------
+
+        // Start times in Riga time, and the Standard price for each slot.
+        private static readonly TimeSpan[] SlotTimes =
+        {
+            new(12, 0, 0), new(15, 0, 0), new(18, 30, 0), new(21, 30, 0)
+        };
+
+        private static readonly decimal[] SlotPrices = { 6.50m, 7.50m, 9.00m, 9.00m };
+
+        private const decimal VipSurcharge = 3.00m;
+
+        private static async Task<List<Screening>> SeedScreeningsAsync(
+            ApplicationDbContext context,
+            List<CinemaHall> halls,
+            Dictionary<string, Movie> movies)
+        {
+            // Movies that are showing now.
+            var showingNow = DemoMovies
+                .Where(m => m.IsActive && m.InTheaters)
+                .Select(m => movies[m.Slug])
+                .ToList();
+
+            // The history also contains two movies that already finished their run.
+            var pastPool = showingNow
+                .Concat(new[] { movies["the-quiet-orchard"], movies["sunday-in-lisbon"] })
+                .ToList();
+
+            var today = RigaTime.FromUtc(DateTime.UtcNow).Date;
+            var screenings = new List<Screening>();
+            var counter = 0;
+
+            for (var dayOffset = -7; dayOffset <= 10; dayOffset++)
+            {
+                // Today is skipped: screenings that already started are deactivated
+                // by the background service.
+                if (dayOffset == 0)
+                {
+                    continue;
+                }
+
+                var isPast = dayOffset < 0;
+                var pool = isPast ? pastPool : showingNow;
+
+                for (var hallIndex = 0; hallIndex < halls.Count; hallIndex++)
+                {
+                    for (var slot = 0; slot < SlotTimes.Length; slot++)
+                    {
+                        // Two screenings per hall per day; the pattern changes every day.
+                        if ((dayOffset + hallIndex + slot) % 2 != 0)
+                        {
+                            continue;
+                        }
+
+                        var movie = pool[counter++ % pool.Count];
+                        var start = RigaTime.ToUtc(today.AddDays(dayOffset) + SlotTimes[slot]);
+
+                        screenings.Add(new Screening
+                        {
+                            Movie = movie,
+                            CinemaHall = halls[hallIndex],
+                            StartTime = start,
+                            EndTime = start.AddMinutes(movie.DurationMinutes),
+                            StandardPrice = SlotPrices[slot],
+                            VipPrice = SlotPrices[slot] + VipSurcharge,
+                            IsActive = !isPast
+                        });
+                    }
+                }
+            }
+
+            context.Screenings.AddRange(screenings);
+            await context.SaveChangesAsync();
+
+            return screenings;
         }
     }
 }
