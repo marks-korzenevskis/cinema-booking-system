@@ -1,6 +1,52 @@
 ﻿@{
     ViewData["Title"] = "Privacy Policy";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+
+        <div class="mb-4">
+            <h1 class="mb-2">Privacy Policy</h1>
+            <p class="text-muted mb-0">
+                How Cinema Experience handles your data.
+            </p>
+        </div>
+
+        <div class="cinema-surface border rounded-3 shadow-sm p-4">
+
+            <h5>What we store</h5>
+            <p class="text-muted">
+                When you register we store your first name, last name and e-mail address.
+                Your password is never stored as text, only as a secure hash.
+                We also store your orders, tickets and the seats you currently hold in your cart.
+            </p>
+
+            <h5>Payments</h5>
+            <p class="text-muted">
+                Payments in this application are a simulation. No real payment is made, and
+                <strong class="text-light">no card data is sent or stored</strong>.
+            </p>
+
+            <h5>Cookies</h5>
+            <p class="text-muted">
+                We only use cookies that are required for the site to work: the sign-in cookie
+                and a security cookie that protects forms. We do not use advertising or tracking cookies.
+            </p>
+
+            <h5>Seat holds</h5>
+            <p class="text-muted">
+                Seats you add to the cart are held for 10 minutes and released automatically
+                if you do not complete the order.
+            </p>
+
+            <h5>Your data</h5>
+            <p class="text-muted mb-0">
+                Your data is used only to run your account and bookings, and it is not shared
+                with third parties. If you want your data changed or removed, please
+                <a asp-controller="Home" asp-action="Contact">contact us</a>.
+            </p>
+
+        </div>
+
+    </div>
+</div>

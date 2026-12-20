@@ -1,5 +1,14 @@
 ﻿@using System.Security.Claims
 
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+
+    var isHome = currentController == "Home" && currentAction == "Index";
+    var isMovies = currentController == "MoviesCatalog";
+    var isShowtimes = currentController == "Showtimes" || currentController == "SeatSelection";
+}
+
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="dark">
 <head>
@@ -49,21 +58,24 @@
                         <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-2">
 
                             <li class="nav-item">
-                                <a class="nav-link"
+                                <a class="nav-link @(isHome ? "active" : "")"
+                                   aria-current="@(isHome ? "page" : null)"
                                    asp-controller="Home"
                                    asp-action="Index">
                                     Home
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link"
+                                <a class="nav-link @(isMovies ? "active" : "")"
+                                   aria-current="@(isMovies ? "page" : null)"
                                    asp-controller="MoviesCatalog"
                                    asp-action="Index">
                                     Movies
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link"
+                                <a class="nav-link @(isShowtimes ? "active" : "")"
+                                   aria-current="@(isShowtimes ? "page" : null)"
                                    asp-controller="Showtimes"
                                    asp-action="Index">
                                     Showtimes
@@ -145,15 +157,44 @@
 
         <footer class="cinema-footer">
             <div class="container">
-                <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
-                    <span>
-                        &copy; 2026 CinemaBookingSystem
-                    </span>
 
-                    <a asp-controller="Home" asp-action="Privacy">
-                        Privacy Policy
-                    </a>
+                <div class="row g-4 pb-4">
+
+                    <div class="col-12 col-md-5">
+                        <div class="fw-bold fs-5 mb-2">
+                            <span class="text-primary-custom">Cinema</span> <span class="text-light">Experience</span>
+                        </div>
+                        <p class="mb-0">
+                            Pick your movie, choose your seats and get your tickets in a few clicks.
+                        </p>
+                    </div>
+
+                    <div class="col-6 col-md-3 offset-md-1">
+                        <h6 class="text-light fw-semibold mb-3">Explore</h6>
+                        <ul class="list-unstyled mb-0 d-grid gap-2">
+                            <li><a asp-controller="MoviesCatalog" asp-action="Index">Movies</a></li>
+                            <li><a asp-controller="Showtimes" asp-action="Index">Showtimes</a></li>
+                            <li><a asp-controller="Home" asp-action="About">About</a></li>
+                            <li><a asp-controller="Home" asp-action="Contact">Contact</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="col-6 col-md-3">
+                        <h6 class="text-light fw-semibold mb-3">Opening hours</h6>
+                        <ul class="list-unstyled mb-0 d-grid gap-2">
+                            <li>Mon - Fri: 10:00 - 23:00</li>
+                            <li>Sat - Sun: 09:00 - 00:00</li>
+                        </ul>
+                    </div>
+
                 </div>
+
+                <div class="border-top border-secondary-subtle pt-3 d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+                    <span>&copy; 2026 Cinema Experience</span>
+
+                    <a asp-controller="Home" asp-action="Privacy">Privacy Policy</a>
+                </div>
+
             </div>
         </footer>
 
