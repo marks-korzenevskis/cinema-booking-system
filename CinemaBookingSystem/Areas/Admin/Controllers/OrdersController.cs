@@ -27,7 +27,8 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
             string? searchTerm,
             OrderStatus? status,
             DateOnly? dateFrom,
-            DateOnly? dateTo)
+            DateOnly? dateTo,
+            string sortOrder = "date_desc")
         {
             var query = _context.Orders.AsNoTracking();
 
@@ -61,8 +62,19 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
                 query = query.Where(o => o.OrderDate < toUtc);
             }
 
+            // Sorting (Id is the tie-breaker so the order is always stable)
+            query = sortOrder switch
+            {
+                "date_asc" => query.OrderBy(o => o.OrderDate).ThenBy(o => o.Id),
+                "total_desc" => query.OrderByDescending(o => o.TotalAmount).ThenBy(o => o.Id),
+                "total_asc" => query.OrderBy(o => o.TotalAmount).ThenBy(o => o.Id),
+                "customer_asc" => query.OrderBy(o => o.User.FirstName)
+                                       .ThenBy(o => o.User.LastName)
+                                       .ThenBy(o => o.Id),
+                _ => query.OrderByDescending(o => o.OrderDate).ThenBy(o => o.Id)
+            };
+
             var orders = await query
-                .OrderByDescending(o => o.OrderDate)
                 .Select(o => new OrderListItemViewModel
                 {
                     Id = o.Id,
@@ -86,6 +98,7 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
                 Status = status,
                 DateFrom = dateFrom,
                 DateTo = dateTo,
+                SortOrder = sortOrder,
                 Orders = orders
             };
 

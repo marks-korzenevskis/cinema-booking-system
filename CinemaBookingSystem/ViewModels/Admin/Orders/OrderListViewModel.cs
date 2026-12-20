@@ -13,6 +13,8 @@ namespace CinemaBookingSystem.ViewModels.Admin.Orders
 
         public DateOnly? DateTo { get; set; }
 
+        public string SortOrder { get; set; } = "date_desc";
+
         // True when any filter is active (used for Clear button and empty state)
         public bool HasFilters =>
             !string.IsNullOrWhiteSpace(SearchTerm)

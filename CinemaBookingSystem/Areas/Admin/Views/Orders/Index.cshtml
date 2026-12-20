@@ -58,10 +58,21 @@
                    class="form-control" />
         </div>
 
-        <div class="col-12 col-lg-2 d-flex gap-2">
-            <button type="submit" class="btn btn-primary flex-grow-1">
+        <div class="col-12 col-sm-6 col-lg-2">
+            <label for="sortOrder" class="form-label">Sort by</label>
+            <select id="sortOrder" name="sortOrder" class="form-select">
+                <option value="date_desc" selected="@(Model.SortOrder == "date_desc")">Newest first</option>
+                <option value="date_asc" selected="@(Model.SortOrder == "date_asc")">Oldest first</option>
+                <option value="total_desc" selected="@(Model.SortOrder == "total_desc")">Total: high to low</option>
+                <option value="total_asc" selected="@(Model.SortOrder == "total_asc")">Total: low to high</option>
+                <option value="customer_asc" selected="@(Model.SortOrder == "customer_asc")">Customer A-Z</option>
+            </select>
+        </div>
+
+        <div class="col-12 d-flex gap-2 mt-3">
+            <button type="submit" class="btn btn-primary">
                 <i class="bi bi-funnel me-1"></i>
-                Filter
+                Apply
             </button>
 
             @if (Model.HasFilters)
