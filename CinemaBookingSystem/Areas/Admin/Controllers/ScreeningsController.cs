@@ -19,7 +19,7 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
             _context = context;
         }
 
-        public async Task<IActionResult> Index(string? searchTerm)
+        public async Task<IActionResult> Index(string? searchTerm, int? hallId, bool? isActive)
         {
             var query = _context.Screenings.AsNoTracking();
 
@@ -28,6 +28,18 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
             {
                 query = query.Where(s =>
                     EF.Functions.ILike(s.Movie.Title, $"%{searchTerm.Trim()}%"));
+            }
+
+            // Filter by cinema hall
+            if (hallId.HasValue)
+            {
+                query = query.Where(s => s.CinemaHallId == hallId.Value);
+            }
+
+            // Filter by status
+            if (isActive.HasValue)
+            {
+                query = query.Where(s => s.IsActive == isActive.Value);
             }
 
             var screenings = await query
@@ -59,7 +71,18 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
             var viewModel = new ScreeningListViewModel
             {
                 SearchTerm = searchTerm,
-                Screenings = screenings
+                HallId = hallId,
+                IsActive = isActive,
+                HallOptions = await _context.CinemaHalls
+                    .AsNoTracking()
+                    .OrderBy(h => h.Name)
+                    .Select(h => new SelectListItem
+                    {
+                        Value = h.Id.ToString(),
+                        Text = h.Name
+                    })
+                    .ToListAsync(),
+                        Screenings = screenings
             };
 
             return View(viewModel);

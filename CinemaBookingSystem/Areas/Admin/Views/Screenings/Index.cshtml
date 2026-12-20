@@ -34,6 +34,29 @@
                    placeholder="Movie title..." />
         </div>
 
+        <div class="col-12 col-sm-6 col-lg-3">
+            <label for="hallId" class="form-label">Cinema hall</label>
+            <select id="hallId" name="hallId" class="form-select">
+                <option value="">All halls</option>
+                @foreach (var hall in Model.HallOptions)
+                {
+                    <option value="@hall.Value"
+                            selected="@(Model.HallId?.ToString() == hall.Value)">
+                        @hall.Text
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-2">
+            <label for="isActive" class="form-label">Status</label>
+            <select id="isActive" name="isActive" class="form-select">
+                <option value="">All statuses</option>
+                <option value="true" selected="@(Model.IsActive == true)">Active</option>
+                <option value="false" selected="@(Model.IsActive == false)">Inactive</option>
+            </select>
+        </div>
+
         <div class="col-12 col-lg-auto d-flex gap-2 mt-3 mt-lg-0">
             <button type="submit" class="btn btn-primary">
                 <i class="bi bi-funnel me-1"></i>
