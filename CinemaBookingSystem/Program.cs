@@ -64,6 +64,12 @@ using (var scope = app.Services.CreateScope())
     await DbInitializer.SeedAdminAsync(
         userManager,
         builder.Configuration);
+
+    if (app.Environment.IsDevelopment())
+    {
+        var context = serviceProvider.GetRequiredService<ApplicationDbContext>();
+        await DemoDataSeeder.SeedAsync(context);
+    }
 }
 
 // Configure the HTTP request pipeline.
