@@ -160,16 +160,41 @@ a {
     }
 
 /* Navigation links */
+.navbar .navbar-nav {
+    --bs-navbar-nav-link-padding-x: 0.85rem;
+}
+
 .navbar .nav-link {
     color: var(--cinema-text-muted);
     font-size: 1.05rem;
-    transition: color 0.2s ease;
+    border-radius: var(--bs-border-radius-lg);
+    transition: color 0.2s ease, background-color 0.2s ease;
 }
 
     .navbar .nav-link:hover,
     .navbar .nav-link:focus {
         color: var(--cinema-primary-light);
+        background-color: rgba(var(--bs-primary-rgb), 0.15);
     }
+
+    .navbar .nav-link.active {
+        position: relative;
+        color: #fff;
+    }
+
+/* The underline is only shown in the horizontal (desktop) navbar */
+@media (min-width: 992px) {
+    .navbar .nav-link.active::after {
+        content: "";
+        position: absolute;
+        left: 0.85rem;
+        right: 0.85rem;
+        bottom: 0.15rem;
+        height: 2px;
+        border-radius: 2px;
+        background-color: var(--cinema-primary);
+    }
+}
 
 /* Navigation buttons */
 .navbar .btn-outline-primary {
@@ -237,7 +262,7 @@ a {
 .cinema-footer {
     background-color: var(--cinema-surface);
     border-top: 1px solid var(--cinema-border);
-    padding: 1.5rem 0;
+    padding: 2.5rem 0 1.5rem;
     color: var(--cinema-text-muted);
     font-size: 0.875rem;
 }
