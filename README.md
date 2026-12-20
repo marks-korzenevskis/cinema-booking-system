@@ -106,7 +106,7 @@ An empty database has no movies. To fill it with demo content, uncomment the opt
 
 - 12 genres, 20 fictional movies with AI-generated posters (`wwwroot/images/posters`), 3 halls with different layouts (up to 12 × 10 seats, VIP rows),
 - about 100 screenings (past and upcoming),
-- 5 demo customers and about 40 orders with mixed statuses (Paid / Cancelled / Failed).
+- 5 demo customers and about 100 orders with mixed statuses (Paid / Cancelled / Failed).
 
 | Role     | E-mail                                                                                                                                     | Password                                     |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
