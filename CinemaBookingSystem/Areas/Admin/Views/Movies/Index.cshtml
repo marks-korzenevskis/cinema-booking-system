@@ -34,6 +34,29 @@
                    placeholder="Movie title..." />
         </div>
 
+        <div class="col-12 col-sm-6 col-lg-2">
+            <label for="isActive" class="form-label">Status</label>
+            <select id="isActive" name="isActive" class="form-select">
+                <option value="">All statuses</option>
+                <option value="true" selected="@(Model.IsActive == true)">Active</option>
+                <option value="false" selected="@(Model.IsActive == false)">Inactive</option>
+            </select>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-3">
+            <label for="genreId" class="form-label">Genre</label>
+            <select id="genreId" name="genreId" class="form-select">
+                <option value="">All genres</option>
+                @foreach (var genre in Model.GenreOptions)
+                {
+                    <option value="@genre.Value"
+                            selected="@(Model.GenreId?.ToString() == genre.Value)">
+                        @genre.Text
+                    </option>
+                }
+            </select>
+        </div>
+
         <div class="col-12 d-flex gap-2 mt-3">
             <button type="submit" class="btn btn-primary">
                 <i class="bi bi-funnel me-1"></i>

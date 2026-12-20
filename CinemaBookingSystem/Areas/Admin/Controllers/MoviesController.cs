@@ -19,8 +19,8 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
         {
             _context = context;
         }
-        
-        public async Task<IActionResult> Index(string? searchTerm)
+
+        public async Task<IActionResult> Index(string? searchTerm, bool? isActive, int? genreId)
         {
             var query = _context.Movies
                 .AsNoTracking()
@@ -34,9 +34,24 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
                     EF.Functions.ILike(m.Title, $"%{searchTerm.Trim()}%"));
             }
 
+            // Filter by status
+            if (isActive.HasValue)
+            {
+                query = query.Where(m => m.IsActive == isActive.Value);
+            }
+
+            // Filter by genre
+            if (genreId.HasValue)
+            {
+                query = query.Where(m => m.Genres.Any(g => g.Id == genreId.Value));
+            }
+
             var viewModel = new MovieListViewModel
             {
                 SearchTerm = searchTerm,
+                IsActive = isActive,
+                GenreId = genreId,
+                GenreOptions = await GetAvailableGenresAsync(),
                 Movies = await query.OrderBy(m => m.Title).ToListAsync()
             };
 
