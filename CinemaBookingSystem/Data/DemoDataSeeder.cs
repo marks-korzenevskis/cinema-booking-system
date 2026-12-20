@@ -1,5 +1,6 @@
 ﻿using CinemaBookingSystem.Models.Entities;
 using CinemaBookingSystem.Services;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace CinemaBookingSystem.Data
@@ -8,7 +9,9 @@ namespace CinemaBookingSystem.Data
     // Runs only in the Development environment and only into an empty database.
     public static class DemoDataSeeder
     {
-        public static async Task SeedAsync(ApplicationDbContext context)
+        public static async Task SeedAsync(
+            ApplicationDbContext context,
+            UserManager<ApplicationUser> userManager)
         {
             // Never touch a database that already has catalog data.
             if (await context.Movies.AnyAsync() ||
@@ -21,7 +24,9 @@ namespace CinemaBookingSystem.Data
             var genres = await SeedGenresAsync(context);
             var halls = await SeedHallsAsync(context);
             var movies = await SeedMoviesAsync(context, genres);
-            await SeedScreeningsAsync(context, halls, movies);
+            var screenings = await SeedScreeningsAsync(context, halls, movies);
+            var customers = await SeedCustomersAsync(userManager);
+            await SeedOrdersAsync(context, customers, screenings);
         }
 
         // ---------- Genres ----------
@@ -299,6 +304,230 @@ namespace CinemaBookingSystem.Data
             await context.SaveChangesAsync();
 
             return screenings;
+        }
+        // ---------- Customers ----------
+
+        // Demo accounts only exist in the Development database.
+        private const string DemoPassword = "Customer123!";
+
+        private static async Task<List<ApplicationUser>> SeedCustomersAsync(
+            UserManager<ApplicationUser> userManager)
+        {
+            var people = new[]
+            {
+                ("Anna", "Berzina"),
+                ("Janis", "Ozols"),
+                ("Marta", "Kalnina"),
+                ("Peter", "Smith"),
+                ("Laura", "Jansone")
+            };
+
+            var customers = new List<ApplicationUser>();
+
+            foreach (var (firstName, lastName) in people)
+            {
+                var email = $"{firstName}.{lastName}@example.com".ToLowerInvariant();
+
+                var user = await userManager.FindByEmailAsync(email);
+
+                if (user == null)
+                {
+                    user = new ApplicationUser
+                    {
+                        UserName = email,
+                        Email = email,
+                        FirstName = firstName,
+                        LastName = lastName,
+                        EmailConfirmed = true
+                    };
+
+                    var result = await userManager.CreateAsync(user, DemoPassword);
+
+                    if (!result.Succeeded)
+                    {
+                        var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+                        throw new InvalidOperationException(
+                            $"Failed to create demo customer {email}: {errors}");
+                    }
+
+                    await userManager.AddToRoleAsync(user, "Customer");
+                }
+
+                customers.Add(user);
+            }
+
+            return customers;
+        }
+
+        // ---------- Orders ----------
+
+        private static async Task SeedOrdersAsync(
+            ApplicationDbContext context,
+            List<ApplicationUser> customers,
+            List<Screening> screenings)
+        {
+            var rng = new Random(2026);
+            var now = DateTime.UtcNow;
+
+            // Seats that are sold (paid) for each screening.
+            var taken = new Dictionary<int, HashSet<int>>();
+            var orders = new List<Order>();
+
+            var upcoming = screenings.Where(s => s.IsActive).OrderBy(s => s.StartTime).ToList();
+            var past = screenings.Where(s => !s.IsActive).OrderBy(s => s.StartTime).ToList();
+
+            Order NewOrder(Screening screening, int seatCount, DateTime orderDate, OrderStatus status)
+            {
+                var customer = customers[rng.Next(customers.Count)];
+                return CreateOrder(customer, screening, seatCount, orderDate, status, taken, rng);
+            }
+
+            // 1. The 12 screenings that start first are busy: many paid orders.
+            foreach (var screening in upcoming.Take(12))
+            {
+                var hallSeats = screening.CinemaHall.Seats.Count(s => s.IsActive);
+                var target = Math.Min(rng.Next(6, 25), hallSeats / 2);
+                var sold = 0;
+
+                while (sold < target)
+                {
+                    var seatCount = Math.Min(rng.Next(1, 6), target - sold);
+                    var orderDate = now.AddDays(-rng.Next(0, 12)).AddMinutes(-rng.Next(5, 1440));
+
+                    orders.Add(NewOrder(screening, seatCount, orderDate, OrderStatus.Paid));
+                    sold += seatCount;
+                }
+            }
+
+            // 2. History: paid orders for every second past screening,
+            //    bought 1-14 days before the screening.
+            foreach (var screening in past.Where((_, index) => index % 2 == 0))
+            {
+                for (var i = rng.Next(1, 3); i > 0; i--)
+                {
+                    var orderDate = screening.StartTime
+                        .AddDays(-rng.Next(1, 14))
+                        .AddMinutes(-rng.Next(60, 600));
+
+                    orders.Add(NewOrder(screening, rng.Next(1, 5), orderDate, OrderStatus.Paid));
+                }
+            }
+
+            // 3. Cancelled and failed orders for some later screenings.
+            var statusIndex = 0;
+
+            foreach (var screening in upcoming.Where((_, index) => index % 5 == 2))
+            {
+                var status = statusIndex++ % 2 == 0
+                    ? OrderStatus.Cancelled
+                    : OrderStatus.Failed;
+
+                var orderDate = now.AddDays(-rng.Next(1, 7)).AddMinutes(-rng.Next(5, 1440));
+
+                orders.Add(NewOrder(screening, rng.Next(1, 5), orderDate, status));
+            }
+
+            // Oldest first, so the order numbers follow the order dates.
+            context.Orders.AddRange(orders.OrderBy(o => o.OrderDate));
+            await context.SaveChangesAsync();
+        }
+
+        private static Order CreateOrder(
+            ApplicationUser customer,
+            Screening screening,
+            int seatCount,
+            DateTime orderDate,
+            OrderStatus status,
+            Dictionary<int, HashSet<int>> taken,
+            Random rng)
+        {
+            if (!taken.TryGetValue(screening.Id, out var takenSeats))
+            {
+                takenSeats = new HashSet<int>();
+                taken[screening.Id] = takenSeats;
+            }
+
+            var hallSeats = screening.CinemaHall.Seats.Where(s => s.IsActive).ToList();
+            var seats = PickSeats(hallSeats, takenSeats, seatCount, rng);
+
+            // Only a paid order keeps its seats sold.
+            var keepsSeats = status == OrderStatus.Paid;
+
+            var order = new Order
+            {
+                UserId = customer.Id,
+                OrderDate = orderDate,
+                Status = status
+            };
+
+            foreach (var seat in seats)
+            {
+                order.OrderItems.Add(new OrderItem
+                {
+                    Screening = screening,
+                    Seat = seat,
+                    Price = seat.SeatType == SeatType.VIP
+                        ? screening.VipPrice
+                        : screening.StandardPrice,
+                    IsActive = keepsSeats
+                });
+
+                if (keepsSeats)
+                {
+                    takenSeats.Add(seat.Id);
+                }
+            }
+
+            order.TotalAmount = order.OrderItems.Sum(i => i.Price);
+
+            // A cancelled order was paid before it was cancelled.
+            var paymentSucceeded = status != OrderStatus.Failed;
+
+            order.Payments.Add(new Payment
+            {
+                Amount = order.TotalAmount,
+                CreatedAt = orderDate,
+                ProcessedAt = orderDate.AddSeconds(2),
+                Status = paymentSucceeded ? PaymentStatus.Succeeded : PaymentStatus.Failed,
+                PaymentMethod = PaymentMethod.Card,
+                TransactionReference = paymentSucceeded ? $"TEST-{Guid.NewGuid():N}" : null
+            });
+
+            return order;
+        }
+
+        // Prefers seats next to each other in one row; falls back to any free seats.
+        private static List<Seat> PickSeats(
+            List<Seat> hallSeats,
+            HashSet<int> takenSeats,
+            int count,
+            Random rng)
+        {
+            var free = hallSeats.Where(s => !takenSeats.Contains(s.Id)).ToList();
+
+            foreach (var row in free.GroupBy(s => s.RowNumber).OrderBy(_ => rng.Next()))
+            {
+                var ordered = row.OrderBy(s => s.SeatNumber).ToList();
+                var blocks = new List<List<Seat>>();
+
+                for (var i = 0; i + count <= ordered.Count; i++)
+                {
+                    var block = ordered.Skip(i).Take(count).ToList();
+
+                    // The seat numbers must follow each other without a gap.
+                    if (block[^1].SeatNumber - block[0].SeatNumber == count - 1)
+                    {
+                        blocks.Add(block);
+                    }
+                }
+
+                if (blocks.Count > 0)
+                {
+                    return blocks[rng.Next(blocks.Count)];
+                }
+            }
+
+            return free.OrderBy(_ => rng.Next()).Take(count).ToList();
         }
     }
 }

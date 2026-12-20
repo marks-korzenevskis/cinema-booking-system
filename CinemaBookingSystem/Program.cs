@@ -53,8 +53,8 @@ using (var scope = app.Services.CreateScope())
 {
     var serviceProvider = scope.ServiceProvider;
 
-    // Optional (Development only): uncomment to apply migrations automatically
-    // on startup, so a fresh clone only needs "dotnet run".
+    // OPTIONAL 1 (Development): apply database migrations automatically on startup,
+    // so a fresh clone only needs "dotnet run".
     // Without it, run "dotnet ef database update" before the first start.
     //if (app.Environment.IsDevelopment())
     //{
@@ -74,11 +74,13 @@ using (var scope = app.Services.CreateScope())
         userManager,
         builder.Configuration);
 
-    // Optional (Development only): uncomment to create demo data for local development and presentation.
+    // OPTIONAL 2 (Development): create demo data (movies, halls, screenings,
+    // demo customers and orders) into an empty database.
+    // Demo customers: *@example.com, password "Customer123!" (see README).
     //if (app.Environment.IsDevelopment())
     //{
     //    var context = serviceProvider.GetRequiredService<ApplicationDbContext>();
-    //    await DemoDataSeeder.SeedAsync(context);
+    //    await DemoDataSeeder.SeedAsync(context, userManager);
     //}
 }
 
