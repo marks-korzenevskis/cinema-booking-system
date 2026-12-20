@@ -20,7 +20,11 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
             _context = context;
         }
 
-        public async Task<IActionResult> Index(string? searchTerm, bool? isActive, int? genreId)
+        public async Task<IActionResult> Index(
+            string? searchTerm,
+            bool? isActive,
+            int? genreId,
+            string sortOrder = "title_asc")
         {
             var query = _context.Movies
                 .AsNoTracking()
@@ -46,13 +50,24 @@ namespace CinemaBookingSystem.Areas.Admin.Controllers
                 query = query.Where(m => m.Genres.Any(g => g.Id == genreId.Value));
             }
 
+            // Sorting (Id is the tie-breaker so the order is always stable)
+            query = sortOrder switch
+            {
+                "title_desc" => query.OrderByDescending(m => m.Title).ThenBy(m => m.Id),
+                "release_desc" => query.OrderByDescending(m => m.ReleaseDate).ThenBy(m => m.Id),
+                "release_asc" => query.OrderBy(m => m.ReleaseDate).ThenBy(m => m.Id),
+                "added_desc" => query.OrderByDescending(m => m.Id),
+                _ => query.OrderBy(m => m.Title).ThenBy(m => m.Id)
+            };
+
             var viewModel = new MovieListViewModel
             {
                 SearchTerm = searchTerm,
                 IsActive = isActive,
                 GenreId = genreId,
+                SortOrder = sortOrder,
                 GenreOptions = await GetAvailableGenresAsync(),
-                Movies = await query.OrderBy(m => m.Title).ToListAsync()
+                Movies = await query.ToListAsync()
             };
 
             return View(viewModel);

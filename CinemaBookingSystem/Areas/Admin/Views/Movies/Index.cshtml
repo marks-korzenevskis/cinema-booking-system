@@ -57,6 +57,17 @@
             </select>
         </div>
 
+        <div class="col-12 col-lg-3">
+            <label for="sortOrder" class="form-label">Sort by</label>
+            <select id="sortOrder" name="sortOrder" class="form-select">
+                <option value="title_asc" selected="@(Model.SortOrder == "title_asc")">Title A-Z</option>
+                <option value="title_desc" selected="@(Model.SortOrder == "title_desc")">Title Z-A</option>
+                <option value="release_desc" selected="@(Model.SortOrder == "release_desc")">Release date: newest</option>
+                <option value="release_asc" selected="@(Model.SortOrder == "release_asc")">Release date: oldest</option>
+                <option value="added_desc" selected="@(Model.SortOrder == "added_desc")">Recently added</option>
+            </select>
+        </div>
+
         <div class="col-12 d-flex gap-2 mt-3">
             <button type="submit" class="btn btn-primary">
                 <i class="bi bi-funnel me-1"></i>
